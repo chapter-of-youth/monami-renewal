@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>monami 모나미</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header class="header" id="header">
+        <div class="inner">
+            <h1 class="logo">
+                <a href="index.html">
+                    <img class="logo-white" src="img/MONAMI-logo-white.svg" alt="monami">
+                    <img class="logo-black" src="img/MONAMI-logo-black.svg" alt="monami">
+                </a>
+            </h1>
+            <nav class="gnb" id="gnb">
+                <ul class="gnb-list" id="gnbList">
+                    <script>
+                        const menuItems = ['brand', 'product', 'journal', 'collection'];
+
+                        document.getElementById('gnbList').insertAdjacentHTML('beforeend', menuItems
+                            .map((item) => `<li><a href="#${item}">${item}</a></li>`)
+                            .join(''));
+                    </script>
+                </ul><!-- #gnbList -->
+            </nav>
+            <div class="menu-icon" id="menu-icon" role="button" tabindex="0" aria-label="메뉴 열기" aria-controls="gnb" aria-expanded="false">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div><!-- #menu-icon -->
+        </div><!-- .inner -->
+    </header><!-- #header -->
+
+    <script src="js/script.js"></script>
+</body>
+</html>
