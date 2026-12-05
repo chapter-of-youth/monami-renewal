@@ -9,6 +9,12 @@
 }
 @font-face {
     font-family: 'Escoredream';
+    src: url('./../fonts/S-CoreDream-4Regular.woff2') format('woff2');
+    font-weight: 400;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Escoredream';
     src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/S-CoreDream-5Medium.woff') format('woff');
     font-weight: 500;
     font-display: swap;
@@ -138,3 +144,55 @@ body { font-family: 'Pretendard'; }
 .header.open .menu-icon span:nth-child(2) { opacity: 0; }
 .header.open .menu-icon span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
 /* header end */
+
+/* hero start */
+.hero { height: 400vh; overflow-x: clip; }
+.hero-stage { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+.hero-section {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: 100vw;
+    height: 100vh;
+    color: #fff;
+}
+.hero1 { background: url('./../img/hero1-visual.png') no-repeat 59% center / cover; }
+.hero2 {
+    background:
+        linear-gradient(rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.9)),
+        url('./../img/hero1-visual.png') no-repeat 59% center / cover;
+    opacity: 0;
+}
+.hero-section .inner { padding: 0 24px; }
+.hero-title {
+    font-family: 'MiryangYeongnamru', cursive;
+    font-size: 4.4rem;
+    font-weight: normal;
+    line-height: 120%;
+    word-break: keep-all;
+}
+.hero-line {
+    display: block;
+    width: 167px;
+    height: 1px;
+    margin: 16px 0;
+    background: #eee;
+}
+.hero-sub {
+    font-family: 'Escoredream', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 400;
+    line-height: 140%;
+    word-break: keep-all;
+}
+.hero1 .hero-sub { opacity: 0; }
+.hero3 {
+    background: #000;
+    transform: translateY(100%);
+    clip-path: inset(0 50%);
+}
+.hero-video { width: 100%; height: 100%; object-fit: cover; }
+/* hero end */

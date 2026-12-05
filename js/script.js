@@ -28,3 +28,31 @@ gnb.addEventListener('click', (e) => {
     if (e.target.closest('a')) setMenu(false);
 });
 /* header end */
+
+/* hero start */
+const hero = document.getElementById('hero');
+const hero2 = document.getElementById('hero2');
+const hero3 = document.getElementById('hero3');
+
+function updateHero() {
+    // 화면 높이만큼 스크롤할 때마다 한 단계씩 진행한다.
+    const step = hero2.offsetHeight;
+    const scrolled = -hero.getBoundingClientRect().top;
+    const clamp = (value) => Math.min(Math.max(value, 0), 1);
+
+    hero2.style.opacity = clamp(scrolled / step);
+    // hero3의 top이 화면 상단까지 남은 거리(px)
+    const top = step * (1 - clamp(scrolled / step - 1));
+    // 너비: 0%에서 90%까지 커지고(top 200px), top 100px에서 100%가 된다.
+    const width = top > 200
+        ? 90 * (step - top) / (step - 200)
+        : 90 + 10 * clamp((200 - top) / 100);
+
+    hero3.style.transform = `translateY(${top}px)`;
+    hero3.style.clipPath = `inset(0 ${(100 - width) / 2}%)`;
+}
+
+window.addEventListener('scroll', updateHero, { passive: true });
+window.addEventListener('resize', updateHero);
+updateHero();
+/* hero end */
