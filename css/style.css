@@ -3,8 +3,26 @@
 /* fonts start */
 @font-face {
     font-family: 'Pretendard';
-    src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/pretendard@1.0/Pretendard-Thin.woff2') format('woff2');
-    font-weight: 100;
+    src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/pretendard@1.0/Pretendard-Regular.woff2') format('woff2');
+    font-weight: 400;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Pretendard';
+    src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/pretendard@1.0/Pretendard-Medium.woff2') format('woff2');
+    font-weight: 500;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Pretendard';
+    src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/pretendard@1.0/Pretendard-SemiBold.woff2') format('woff2');
+    font-weight: 600;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Escoredream';
+    src: url('./../fonts/S-CoreDream-3Light.woff2') format('woff2');
+    font-weight: 300;
     font-display: swap;
 }
 @font-face {
@@ -17,6 +35,12 @@
     font-family: 'Escoredream';
     src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/S-CoreDream-5Medium.woff') format('woff');
     font-weight: 500;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Escoredream';
+    src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/S-CoreDream-7ExtraBold.woff') format('woff');
+    font-weight: 700;
     font-display: swap;
 }
 @font-face {
@@ -55,6 +79,39 @@ button { border: none; background: transparent; }
 
 html { font-size: 0.625em; }
 body { font-family: 'Pretendard'; }
+
+/* 일반 섹션 공통 제목: h2 라벨 + h3 타이틀 */
+.sec-heading { position: relative; }
+.sec-label {
+    margin-bottom: 12px;
+    color: var(--monami-red);
+    font-family: 'Pretendard', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 400;
+    line-height: 1;
+    text-transform: uppercase;
+}
+.sec-title {
+    color: var(--monami-black);
+    font-family: 'SebangGothic', sans-serif;
+    font-size: 3rem;
+    font-weight: 400;
+    line-height: 120%;
+    word-break: keep-all;
+}
+.sec-title strong { font-weight: 700; }
+
+@media (min-width: 1024px) {
+    /* h3 위에서 8px, 왼쪽에서 4px 떨어진 세로 라벨 (아래→위로 읽힘) */
+    .sec-label {
+        position: absolute;
+        top: 8px;
+        right: calc(100% + 4px);
+        margin-bottom: 0;
+        writing-mode: vertical-rl;
+        transform: rotate(180deg);
+    }
+}
 /* common end */
 
 /* header start */
@@ -143,6 +200,13 @@ body { font-family: 'Pretendard'; }
 .header.open .menu-icon span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
 .header.open .menu-icon span:nth-child(2) { opacity: 0; }
 .header.open .menu-icon span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+
+/* 일반 섹션 진입 */
+.header.scrolled { background: #fff; }
+.header.scrolled::before { display: none; }
+.header.scrolled .logo .logo-white { display: none; }
+.header.scrolled .logo .logo-black { display: block; }
+.header.scrolled .menu-icon span { background: var(--monami-black); }
 /* header end */
 
 /* hero start */
@@ -196,3 +260,348 @@ body { font-family: 'Pretendard'; }
 }
 .hero-video { width: 100%; height: 100%; object-fit: cover; }
 /* hero end */
+
+/* brand start */
+.brand { padding: 100px 0; background: #fff; }
+/*
+ * img-box1: 데스크 / img-box2: 마커(파랑) / img-box3: 컴퍼스 / img-box4: 마커(검정)
+ * 브레이크포인트마다 grid-template-areas로 배치만 바꾼다.
+ * 높이는 px로 고정, 너비는 fr로 화면에 맞춰 늘고 줄어든다.
+ */
+.brand .inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto 420px 167px;
+    grid-template-areas:
+        "text text"
+        "box1 box1"
+        "box2 box3";
+    gap: 8px;
+    padding: 0 24px;
+}
+.brand-text { grid-area: text; margin-bottom: 56px; }
+.brand-line {
+    display: block;
+    width: 80px;
+    height: 2px;
+    margin: 12px 0;
+    background: #ccc;
+}
+.brand-sub {
+    color: #333;
+    font-family: 'Escoredream', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 400;
+    line-height: 140%;
+    word-break: keep-all;
+}
+.img-box { background: url(./../img/brand-img1.png) no-repeat center/cover; } /* 임시: 영역 확인용 */
+.img-box1 { grid-area: box1; }
+.img-box2 { grid-area: box2; background-image: url(./../img/brand-img2.png); background-position: center 85%; }
+.img-box3 { grid-area: box3; background-image: url(./../img/brand-img3.png); }
+.img-box4 { grid-area: box4; display: none; }
+
+@media (min-width: 768px) {
+    .brand .inner {
+        grid-template-columns: 251fr 429fr;
+        grid-template-rows: auto 379px 251px;
+        grid-template-areas:
+            "text text"
+            "box2 box1"
+            "box3 box1";
+        gap: 16px;
+        padding: 0 36px;
+    }
+    .img-box1 { align-self: start; height: 518px; }
+}
+
+@media (min-width: 1024px) {
+    .brand .inner {
+        grid-template-columns: 208fr 208fr 436fr;
+        grid-template-rows: auto 300px 300px;
+        grid-template-areas:
+            "text text box1"
+            "box2 box3 box1"
+            "box2 box4 box1";
+        gap: 20px;
+        padding: 0 66px;
+    }
+    .brand-text { margin-bottom: 74px; }
+    .img-box1 { height: 740px; }
+    .img-box2 { align-self: start; height: 448px; }
+    .img-box4 { display: block; }
+}
+
+@media (min-width: 1440px) {
+    .brand .inner {
+        grid-template-columns: 330fr 330fr 684fr;
+        grid-template-rows: auto 330px 330px;
+        gap: 24px;
+        max-width: 1392px;
+        margin: 0 auto;
+        padding: 0;
+    }
+    .brand-text { margin-bottom: 71px; }
+    .img-box1 { height: 780px; }
+    .img-box2 { height: 480px; }
+}
+/* brand end */
+
+/* product start */
+.product { padding: 100px 0; background: #F7F7F7; }
+.product .inner { padding: 0 24px; }
+/* 좌우 스크롤: 화면 끝까지 스크롤되도록 inner padding만큼 바깥으로 늘린다. */
+.tab-list {
+    display: flex;
+    gap: 8px;
+    margin: 32px -24px 24px;
+    padding: 0 24px;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+.tab-list::-webkit-scrollbar { display: none; }
+.tab-list li { flex-shrink: 0; }
+.tab {
+    box-sizing: border-box;
+    padding: 8px 24px;
+    border: 1.5px solid #333;
+    border-radius: 999px;
+    color: #333;
+    font-family: 'Escoredream', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 500;
+    line-height: 120%;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.tab.active {
+    border-color: var(--monami-red);
+    background: var(--monami-red);
+    color: #fff;
+}
+
+/* 펜 슬라이드 */
+.pen-slide[hidden] { display: none; }
+/* 원과 펜을 같은 칸에 겹쳐 가운데 정렬. 펜이 원보다 길면 칸이 펜 높이만큼 늘어난다. */
+.pen-stage { display: grid; place-items: center; }
+.pen-circle,
+.pen-img-wrap { grid-area: 1 / 1; }
+.pen-circle {
+    width: 341px;
+    height: 341px;
+    border-radius: 50%;
+    background: #fff;
+}
+.pen-img-wrap { position: relative; }
+.pen-img { display: block; width: 210px; height: auto; }
+.pen-img-temp { height: 400px; opacity: 0.6; } /* 임시: 이미지 등록 전 영역 확인용 */
+
+.pen-control {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 40px;
+}
+.pen-arrow { display: block; cursor: pointer; }
+.pen-arrow img { display: block; width: 36px; }
+.color-list { display: flex; gap: 32px; }
+.color-chip {
+    display: block;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    cursor: pointer;
+}
+.color-chip.active { border: 4px solid #fff; }
+
+.pen-info { margin-top: 32px; text-align: center; }
+.pen-price {
+    color: var(--monami-black);
+    font-family: 'Pretendard', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 400;
+}
+.pen-price strong { font-size: 2.6rem; font-weight: 600; }
+.pen-category {
+    margin: 12px 0 4px;
+    color: #777;
+    font-family: 'Pretendard', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 400;
+}
+.pen-name {
+    color: #333;
+    font-family: 'Escoredream', sans-serif;
+    font-size: 2rem;
+    font-weight: 500;
+}
+
+@media (min-width: 768px) {
+    .product .inner { padding: 0 36px; }
+    .tab-list { margin: 32px -36px 24px; padding: 0 36px; }
+}
+/* product end */
+
+/* journal start */
+.journal { padding-top: 100px; }
+.journal .inner { padding: 0 24px; }
+/* 모바일·태블릿: JOURNAL 라벨은 화면에서 숨기고 스크린리더에만 남긴다. */
+.journal .sec-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+.journal-main { display: grid; }
+.journal-title {
+    position: relative;
+    z-index: 1;
+    color: var(--monami-black);
+    font-family: 'EB Garamond', serif;
+    font-size: 3.2rem;
+    font-weight: 400;
+    line-height: 1;
+}
+/* 153: 160px 글자를 80px 줄 높이에 넣어 아래 이미지 위로 겹치게 한다. */
+.journal-title span {
+    display: inline-block;
+    font-family: 'Ballet', cursive;
+    font-size: 16rem;
+    line-height: 80px;
+}
+/* 153 줄(80px)의 절반만큼 끌어올려 153 글자 가운데쯤에서 이미지가 시작되게 한다. */
+.journal-img-box1 {
+    height: 240px;
+    margin-top: -40px;
+    background: url('./../img/journal-main-img.png') no-repeat center / cover;
+}
+
+.journal-text { margin-top: 24px; text-align: right; }
+.journal-lead {
+    display: block;
+    color: var(--monami-black);
+    font-family: 'Escoredream', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 300;
+}
+.journal-lead span { font-weight: 700; }
+.journal-desc {
+    margin-top: 8px;
+    color: #777;
+    font-family: 'Pretendard', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 400;
+    line-height: 120%;
+    word-break: keep-all;
+}
+.journal-more {
+    display: inline-block;
+    margin-top: 52px;
+    color: #333;
+    font-family: 'Pretendard', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 400;
+    line-height: 120%;
+}
+.journal-more img { margin-left: 4px; vertical-align: bottom; padding-bottom: 5px; }
+
+/* inner padding만큼 왼쪽으로 빼서 화면 끝에 붙인다. */
+.journal-img-box2 {
+    width: 191px;
+    height: 197px;
+    margin: 70px 0 0 -24px;
+    background: url('./../img/journal-sub-img.png') no-repeat center / cover;
+}
+
+@media (min-width: 768px) {
+    .journal .inner { padding: 0 36px; }
+    .journal-img-box2 { margin-left: -36px; }
+}
+
+@media (min-width: 1024px) {
+    /* 데스크탑: 이미지 오른쪽, 이미지 top에 맞춰 위→아래로 읽히는 세로 라벨 */
+    .journal .sec-label {
+        position: static;
+        grid-area: 2 / 1;
+        justify-self: end;
+        align-self: start;
+        width: auto;
+        height: auto;
+        overflow: visible;
+        clip-path: none;
+        transform: translateX(calc(100% + 4px));
+    }
+    .journal-title { grid-area: 1 / 1; }
+    .journal-img-box1 { grid-area: 2 / 1; }
+}
+/* journal end */
+
+/* text-banner start */
+.text-banner { padding: 200px 0; text-align: center; }
+.text-banner .inner { padding: 0 24px; }
+.text-banner-sub {
+    color: var(--monami-black);
+    font-family: 'Escoredream', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 400;
+    opacity: 0.6;
+    word-break: keep-all;
+}
+.text-banner-main {
+    margin-top: 16px;
+    color: var(--monami-black);
+    font-family: 'Escoredream', sans-serif;
+    font-size: 2.2rem;
+    font-weight: 400;
+    word-break: keep-all;
+}
+.text-banner-line {
+    display: block;
+    width: 1.5px;
+    height: 80px;
+    margin: 36px auto;
+    background: var(--monami-red);
+}
+.text-banner-point {
+    display: block;
+    color: var(--monami-black);
+    font-family: 'MiryangYeongnamru', cursive;
+    font-size: 5.6rem;
+    font-weight: normal;
+}
+
+@media (min-width: 768px) {
+    .text-banner .inner { padding: 0 36px; }
+}
+/* text-banner end */
+
+/* collection1 start */
+.collection1 {
+    padding: 145px 0 80px;
+    background: linear-gradient(to bottom, #C8E7E3, #D1E6E2);
+    text-align: center;
+}
+.collection1-collab { display: block; font-size: 1.6rem; font-weight: 400; }
+.collab-monami { color: #333; font-family: 'Pretendard', sans-serif; font-weight: 500; }
+.collab-x { color: #999; font-family: 'Pretendard', sans-serif; font-weight: 400; }
+.collab-partner { color: #333; font-family: 'Gaegu', cursive; }
+.collection1-title {
+    margin-top: 8px;
+    color: var(--monami-black);
+    font-family: 'SebangGothic', sans-serif;
+    font-size: 3.6rem;
+    font-weight: 400;
+    word-break: keep-all;
+}
+.collection1-img-box { margin: 16px 0 76px; }
+.collection1-img-box img { display: block; width: 100%; height: auto; }
+.collection1-more {
+    color: #555;
+    font-family: 'Pretendard', sans-serif;
+    font-size: 2rem;
+    font-weight: 400;
+    text-decoration: underline;
+}
+/* collection1 end */

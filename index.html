@@ -5,6 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>monami 모나미</title>
 
+    <!-- Google Fonts: EB Garamond, Ballet, Gaegu -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&family=Ballet&family=Gaegu&display=swap">
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -57,8 +61,91 @@
                 </section><!-- #hero3 -->
             </div><!-- .hero-stage -->
         </div><!-- #hero -->
+
+        <section class="brand" id="brand">
+            <div class="inner">
+                <div class="brand-text">
+                    <div class="sec-heading">
+                        <h2 class="sec-label">brand</h2>
+                        <h3 class="sec-title">일상을 기록하고<br>생각을 선으로 그립니다</h3>
+                    </div><!-- .sec-heading -->
+                    <span class="brand-line"></span>
+                    <p class="brand-sub">짧은 메모부터 마음 가는 대로 그린 낙서까지.<br>모나미는 손으로 남기는 모든 순간에 함께합니다.</p>
+                </div><!-- .brand-text -->
+                <div class="img-box img-box1"></div>
+                <div class="img-box img-box2"></div>
+                <div class="img-box img-box3"></div>
+                <div class="img-box img-box4"></div>
+            </div><!-- .inner -->
+        </section><!-- #brand -->
+
+        <section class="product" id="product">
+            <div class="inner">
+                <div class="sec-heading">
+                    <h2 class="sec-label">product</h2>
+                    <h3 class="sec-title">언제 어디서나<br>생활 속에 함께하는 <strong>모나미</strong></h3>
+                </div><!-- .sec-heading -->
+                <!-- 탭·슬라이드 내용은 js/products.js 데이터로 채운다. -->
+                <ul class="tab-list" id="tabList" role="tablist"></ul><!-- #tabList -->
+                <div class="pen-slide" id="penSlide">
+                    <div class="pen-stage">
+                        <span class="pen-circle"></span>
+                        <div class="pen-img-wrap" id="penImg"></div>
+                    </div><!-- .pen-stage -->
+                    <div class="pen-control">
+                        <button type="button" class="pen-arrow" id="penPrev" aria-label="이전 제품"><img src="img/pen-slide-left.svg" alt=""></button>
+                        <ul class="color-list" id="colorList"></ul>
+                        <button type="button" class="pen-arrow" id="penNext" aria-label="다음 제품"><img src="img/pen-slide-right.svg" alt=""></button>
+                    </div><!-- .pen-control -->
+                    <div class="pen-info">
+                        <p class="pen-price"><strong id="penPrice"></strong>원</p>
+                        <p class="pen-category" id="penCategory"></p>
+                        <h4 class="pen-name" id="penName"></h4>
+                    </div><!-- .pen-info -->
+                </div><!-- #penSlide -->
+            </div><!-- .inner -->
+        </section><!-- #product -->
+
+        <section class="journal" id="journal">
+            <div class="inner">
+                <div class="journal-main">
+                    <h2 class="sec-label">journal</h2>
+                    <h3 class="journal-title">History of<br><span>153</span></h3>
+                    <div class="journal-img-box1"></div>
+                </div><!-- .journal-main -->
+                <div class="journal-text">
+                    <strong class="journal-lead"><span>153</span>이란 숫자의 배경, 알고 계셨나요?</strong>
+                    <p class="journal-desc">'15'는 출시 당시 볼펜 한 자루의 가격인 15원,<br>'3'은 모나미가 만든 세 번째 제품을 뜻합니다.</p>
+                    <a href="#none" class="journal-more">153의 탄생 이야기 읽기<img src="img/journal-arrow.png" alt=""></a>
+                </div><!-- .journal-text -->
+                <div class="journal-img-box2"></div>
+            </div><!-- .inner -->
+        </section><!-- #journal -->
+
+        <section class="text-banner">
+            <div class="inner">
+                <p class="text-banner-sub">모나미는 당신의 행복한 기록과 늘 함께 합니다.</p>
+                <p class="text-banner-main">모나미는 늘 밝고 새로운 미래를</p>
+                <span class="text-banner-line"></span>
+                <b class="text-banner-point">그려나갑니다.</b>
+            </div><!-- .inner -->
+        </section><!-- .text-banner -->
+
+        <section class="collection1" id="collection">
+            <strong class="collection1-collab">
+                <span class="collab-monami">monami</span>
+                <span class="collab-x">&times;</span>
+                <span class="collab-partner">&copy;YOUNG FOREST</span>
+            </strong>
+            <h2 class="collection1-title">153 신입사원 키트</h2>
+            <div class="collection1-img-box">
+                <img src="img/collection1-img.png" alt="모나미 &times; 영포레스트 153 신입사원 키트 구성품">
+            </div><!-- .collection1-img-box -->
+            <a href="#none" class="collection1-more">컬렉션 둘러보기</a>
+        </section><!-- .collection1 -->
     </main>
 
+    <script src="js/products.js"></script>
     <script src="js/script.js"></script>
 </body>
 </html>

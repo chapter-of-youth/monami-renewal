@@ -27,6 +27,17 @@ document.addEventListener('keydown', (e) => {
 gnb.addEventListener('click', (e) => {
     if (e.target.closest('a')) setMenu(false);
 });
+
+// brand 섹션 top이 header 하단에 닿으면 일반 섹션용 header로 바꾼다.
+const brand = document.getElementById('brand');
+
+function updateHeader() {
+    header.classList.toggle('scrolled', brand.getBoundingClientRect().top <= header.offsetHeight);
+}
+
+window.addEventListener('scroll', updateHeader, { passive: true });
+window.addEventListener('resize', updateHeader);
+updateHeader();
 /* header end */
 
 /* hero start */
@@ -56,3 +67,80 @@ window.addEventListener('scroll', updateHero, { passive: true });
 window.addEventListener('resize', updateHero);
 updateHero();
 /* hero end */
+
+/* product start */
+// 데이터는 js/products.js (CATEGORIES, PRODUCTS)
+const tabList = document.getElementById('tabList');
+const penSlide = document.getElementById('penSlide');
+const penImg = document.getElementById('penImg');
+const colorList = document.getElementById('colorList');
+const penPrice = document.getElementById('penPrice');
+const penCategory = document.getElementById('penCategory');
+const penName = document.getElementById('penName');
+
+const productState = { category: Object.keys(CATEGORIES)[0], index: 0, color: 0 };
+
+const getCategoryProducts = () => PRODUCTS.filter((p) => p.category === productState.category);
+
+tabList.innerHTML = Object.entries(CATEGORIES)
+    .map(([key, label]) => `<li role="presentation"><button type="button" class="tab" role="tab" data-category="${key}">${label}</button></li>`)
+    .join('');
+
+function renderProduct() {
+    tabList.querySelectorAll('.tab').forEach((tab) => {
+        const isActive = tab.dataset.category === productState.category;
+        tab.classList.toggle('active', isActive);
+        tab.setAttribute('aria-selected', isActive);
+    });
+
+    const products = getCategoryProducts();
+    // 등록된 제품이 없는 탭은 슬라이드를 숨긴다.
+    penSlide.hidden = products.length === 0;
+    if (!products.length) return;
+
+    const product = products[productState.index];
+    const color = product.colors[productState.color];
+
+    // 이미지가 없으면 칩 색상으로 임시 영역을 보여준다.
+    penImg.innerHTML = color.image
+        ? `<img class="pen-img" src="${color.image}" alt="${product.name} ${color.name}">`
+        : `<div class="pen-img pen-img-temp" style="background:${color.chip}"></div>`;
+
+    colorList.innerHTML = product.colors
+        .map((c, i) => `<li><button type="button" class="color-chip${i === productState.color ? ' active' : ''}" data-color="${i}" style="background:${c.chip}" aria-label="${c.name}" aria-pressed="${i === productState.color}"></button></li>`)
+        .join('');
+
+    penPrice.textContent = product.price.toLocaleString('ko-KR');
+    penCategory.textContent = CATEGORIES[product.category];
+    penName.textContent = product.name;
+}
+
+function moveProduct(step) {
+    const count = getCategoryProducts().length;
+    if (!count) return;
+    productState.index = (productState.index + step + count) % count;
+    productState.color = 0;
+    renderProduct();
+}
+
+tabList.addEventListener('click', (e) => {
+    const tab = e.target.closest('.tab');
+    if (!tab) return;
+    productState.category = tab.dataset.category;
+    productState.index = 0;
+    productState.color = 0;
+    renderProduct();
+});
+
+colorList.addEventListener('click', (e) => {
+    const chip = e.target.closest('.color-chip');
+    if (!chip) return;
+    productState.color = Number(chip.dataset.color);
+    renderProduct();
+});
+
+document.getElementById('penPrev').addEventListener('click', () => moveProduct(-1));
+document.getElementById('penNext').addEventListener('click', () => moveProduct(1));
+
+renderProduct();
+/* product end */
