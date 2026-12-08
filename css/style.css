@@ -652,13 +652,17 @@ body { font-family: 'Pretendard'; }
 /* collection2 start */
 .collection2 { padding: 100px 0; background: #EDC57B; }
 .collection2 .inner { padding: 0 6.154%; }
+.collection2-badge-box { margin-bottom: 32px; }
 .collection2-badge { display: block; width: 161.5px; height: auto; margin: 0 auto; }
 
 /*
  * 펜은 흐름 안에 두어 영역 높이를 정하고(아래 p의 margin-top 기준),
  * 이미지 박스와 제목은 그 위에 겹쳐 놓는다. 쌓임 순서: 이미지 박스 < 제목 < 펜
  */
-.collection2-visual { position: relative; margin-top: 32px; }
+.collection2-visual {
+    position: relative;
+    display: flow-root; /* 펜의 음수 margin-top이 바깥으로 빠져나가지 않게 한다. */
+}
 .collection2-img-box {
     position: absolute;
     top: 103px;
@@ -683,14 +687,24 @@ body { font-family: 'Pretendard'; }
 .collection2-title span { display: block; }
 .title-morning { text-align: left; }
 .title-yellow { text-align: right; }
-/* 왼쪽 여백 42px ÷ 시안 inner 너비 342px(390 - 24 × 2) = 12.281% */
+/*
+ * 배경(cover)이 박스 너비에 비례해 커지므로 펜도 비율로 맞춰 그림자를 따라가게 한다.
+ * 기준: 시안 inner 너비 342px(390 - 24 × 2), 펜 140px
+ * - 너비: 140 ÷ 342 = 40.936%
+ * - 가로: 펜 가운데를 박스 가운데에서 왼쪽으로 (171 - (31.74 + 70)) ÷ 342 = 20.251%
+ *         (기존 왼쪽 여백 9.281% = 31.74px 위치를 그대로 옮긴 값)
+ * - 세로: 펜 가운데를 이미지 박스 가운데(top 103px + 210px ÷ 2 = 208px)에 맞춘다.
+ *         펜 높이의 절반 = 너비 40.936% × 이미지 비율(795 ÷ 266) ÷ 2 = 61.172%
+ */
 .collection2-pen {
     position: relative;
+    left: calc(50% - 20.251%);
     z-index: 2;
     display: block;
-    width: 140px;
+    width: 40.936%;
     height: auto;
-    margin-left: 9.281%;
+    margin-top: calc(208px - 61.172%);
+    transform: translateX(-50%);
 }
 
 .collection2-desc {
