@@ -5,10 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>monami 모나미</title>
 
-    <!-- Google Fonts: EB Garamond, Ballet, Gaegu -->
+    <!-- Google Fonts: EB Garamond, Ballet, Gaegu, Boldonse -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&family=Ballet&family=Gaegu&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&family=Ballet&family=Boldonse&family=Gaegu&display=swap">
+    <!-- Swiper: product 펜 슬라이드 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -21,6 +23,7 @@
                 </a>
             </h1>
             <nav class="gnb" id="gnb">
+                <h2 class="blind">주메뉴 영역</h2>
                 <ul class="gnb-list" id="gnbList">
                     <script>
                         const menuItems = ['brand', 'product', 'journal', 'collection'];
@@ -31,36 +34,38 @@
                     </script>
                 </ul><!-- #gnbList -->
             </nav>
-            <div class="menu-icon" id="menu-icon" role="button" tabindex="0" aria-label="메뉴 열기" aria-controls="gnb" aria-expanded="false">
+            <button type="button" class="menu-icon" id="menu-icon" aria-controls="gnb" aria-expanded="false">
                 <span></span>
                 <span></span>
                 <span></span>
-            </div><!-- #menu-icon -->
+                <span class="blind">메뉴 열기</span>
+            </button><!-- #menu-icon -->
         </div><!-- .inner -->
     </header><!-- #header -->
 
     <main>
-        <div class="hero" id="hero">
+        <section class="hero" id="hero">
+            <h2 class="blind">메인 비주얼 영역</h2>
             <div class="hero-stage">
-                <section class="hero-section hero1" id="hero1">
+                <div class="hero-section hero1" id="hero1">
                     <div class="inner">
-                        <h2 class="hero-title">어쩌면 삶은<br>인생이라는 종이 위에<br>써 내려가는<br>펜의 기록 같습니다.</h2>
+                        <h3 class="hero-title">어쩌면 삶은<br>인생이라는 종이 위에<br>써 내려가는<br>펜의 기록 같습니다.</h3>
                         <span class="hero-line"></span>
                         <p class="hero-sub">그중에서도 지우고 싶지 않은 기록이 있습니다.<br>모나미는 언제나 당신의 행복한 기록과 함께 합니다.</p>
                     </div><!-- .inner -->
-                </section><!-- #hero1 -->
-                <section class="hero-section hero2" id="hero2" aria-hidden="true">
+                </div><!-- #hero1 -->
+                <div class="hero-section hero2" id="hero2" aria-hidden="true">
                     <div class="inner">
-                        <h2 class="hero-title">어쩌면 삶은<br>인생이라는 종이 위에<br>써 내려가는<br>펜의 기록 같습니다.</h2>
+                        <h3 class="hero-title">어쩌면 삶은<br>인생이라는 종이 위에<br>써 내려가는<br>펜의 기록 같습니다.</h3>
                         <span class="hero-line"></span>
                         <p class="hero-sub">그중에서도 지우고 싶지 않은 기록이 있습니다.<br>모나미는 언제나 당신의 행복한 기록과 함께 합니다.</p>
                     </div><!-- .inner -->
-                </section><!-- #hero2 -->
-                <section class="hero-section hero3" id="hero3">
+                </div><!-- #hero2 -->
+                <div class="hero-section hero3" id="hero3">
                     <video class="hero-video" poster="img/hero3%20임시%20이미지.png" muted loop playsinline></video>
-                </section><!-- #hero3 -->
+                </div><!-- #hero3 -->
             </div><!-- .hero-stage -->
-        </div><!-- #hero -->
+        </section><!-- #hero -->
 
         <section class="brand" id="brand">
             <div class="inner">
@@ -90,12 +95,14 @@
                 <div class="pen-slide" id="penSlide">
                     <div class="pen-stage">
                         <span class="pen-circle"></span>
-                        <div class="pen-img-wrap" id="penImg"></div>
+                        <div class="swiper pen-swiper" id="penSwiper">
+                            <div class="swiper-wrapper" id="penImg"></div>
+                        </div><!-- #penSwiper -->
                     </div><!-- .pen-stage -->
                     <div class="pen-control">
-                        <button type="button" class="pen-arrow" id="penPrev" aria-label="이전 제품"><img src="img/pen-slide-left.svg" alt=""></button>
+                        <button type="button" class="pen-arrow" id="penPrev"><img src="img/pen-slide-left.svg" alt="이전 제품"></button>
                         <ul class="color-list" id="colorList"></ul>
-                        <button type="button" class="pen-arrow" id="penNext" aria-label="다음 제품"><img src="img/pen-slide-right.svg" alt=""></button>
+                        <button type="button" class="pen-arrow" id="penNext"><img src="img/pen-slide-right.svg" alt="다음 제품"></button>
                     </div><!-- .pen-control -->
                     <div class="pen-info">
                         <p class="pen-price"><strong id="penPrice"></strong>원</p>
@@ -123,6 +130,7 @@
         </section><!-- #journal -->
 
         <section class="text-banner">
+            <h2 class="blind">브랜드 메시지 영역</h2>
             <div class="inner">
                 <p class="text-banner-sub">모나미는 당신의 행복한 기록과 늘 함께 합니다.</p>
                 <p class="text-banner-main">모나미는 늘 밝고 새로운 미래를</p>
@@ -132,6 +140,7 @@
         </section><!-- .text-banner -->
 
         <section class="collection1" id="collection">
+            <img class="collection1-obj-doll" src="img/collection1-obj-doll.png" alt="">
             <strong class="collection1-collab">
                 <span class="collab-monami">monami</span>
                 <span class="collab-x">&times;</span>
@@ -143,8 +152,39 @@
             </div><!-- .collection1-img-box -->
             <a href="#none" class="collection1-more">컬렉션 둘러보기</a>
         </section><!-- .collection1 -->
+
+        <section class="collection2">
+            <div class="inner">
+                <img class="collection2-badge" src="img/collection2-badge.png" alt="2026 서울">
+                <div class="collection2-visual">
+                    <div class="collection2-img-box"></div>
+                    <h2 class="collection2-title">
+                        <span class="title-morning">morning</span>
+                        <span class="title-yellow">yellow</span>
+                    </h2>
+                    <img class="collection2-pen" src="img/collection2-pen.png" alt="153 서울색 볼펜 모닝옐로우">
+                </div><!-- .collection2-visual -->
+                <p class="collection2-desc">모나미와 서울특별시가 만나 서울색 모닝옐로우를 품은<br>153 서울색 볼펜이 탄생했습니다.<br>모닝옐로우는 하루의 시작을 여는 아침 해에서<br>찾은 색으로 맑고 평온한 일상을 바라는<br>소망이 담겨있습니다.</p>
+            </div><!-- .inner -->
+        </section><!-- .collection2 -->
     </main>
 
+    <footer class="footer">
+        <div class="inner">
+            <h2 class="footer-logo"><img src="img/MONAMI-logo-white.svg" alt="monami"></h2>
+            <ul class="footer-menu">
+                <li><a href="#brand">brand</a></li>
+                <li><a href="#product">product</a></li>
+                <li><a href="#journal">journal</a></li>
+                <li><a href="#collection">collection</a></li>
+            </ul>
+            <span class="footer-line"></span>
+            <a href="https://www.monami.com" class="footer-site" target="_blank" rel="noopener">모나미 공식 사이트<img src="img/external-link.svg" alt="새 창 열림"></a>
+            <p class="footer-copy">&copy; 2026 JY Song. Design &amp; Publishing.<br>본 사이트는 포트폴리오로 제작한 모나미 비공식 리뉴얼입니다.</p>
+        </div><!-- .inner -->
+    </footer><!-- .footer -->
+
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
     <script src="js/products.js"></script>
     <script src="js/script.js"></script>
 </body>

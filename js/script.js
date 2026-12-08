@@ -6,18 +6,11 @@ const gnb = document.getElementById('gnb');
 function setMenu(isOpen) {
     header.classList.toggle('open', isOpen);
     menuIcon.setAttribute('aria-expanded', isOpen);
-    menuIcon.setAttribute('aria-label', isOpen ? '메뉴 닫기' : '메뉴 열기');
+    menuIcon.querySelector('.blind').textContent = isOpen ? '메뉴 닫기' : '메뉴 열기';
 }
 
 menuIcon.addEventListener('click', () => {
     setMenu(!header.classList.contains('open'));
-});
-
-menuIcon.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        menuIcon.click();
-    }
 });
 
 document.addEventListener('keydown', (e) => {
@@ -72,6 +65,7 @@ updateHero();
 // 데이터는 js/products.js (CATEGORIES, PRODUCTS)
 const tabList = document.getElementById('tabList');
 const penSlide = document.getElementById('penSlide');
+const penSwiperEl = document.getElementById('penSwiper');
 const penImg = document.getElementById('penImg');
 const colorList = document.getElementById('colorList');
 const penPrice = document.getElementById('penPrice');
@@ -79,6 +73,7 @@ const penCategory = document.getElementById('penCategory');
 const penName = document.getElementById('penName');
 
 const productState = { category: Object.keys(CATEGORIES)[0], index: 0, color: 0 };
+let penSwiper = null;
 
 const getCategoryProducts = () => PRODUCTS.filter((p) => p.category === productState.category);
 
@@ -86,28 +81,68 @@ tabList.innerHTML = Object.entries(CATEGORIES)
     .map(([key, label]) => `<li role="presentation"><button type="button" class="tab" role="tab" data-category="${key}">${label}</button></li>`)
     .join('');
 
-function renderProduct() {
+// 이미지가 없으면 칩 색상으로 임시 영역을 보여준다.
+const penImageHTML = (product, color) => (color.image
+    ? `<img class="pen-img" src="${color.image}" alt="${product.name} ${color.name}">`
+    : `<div class="pen-img pen-img-temp" style="background:${color.chip}"></div>`);
+
+// 탭이 바뀔 때마다 해당 카테고리 제품으로 슬라이드를 새로 만든다.
+function buildPenSwiper() {
     tabList.querySelectorAll('.tab').forEach((tab) => {
         const isActive = tab.dataset.category === productState.category;
         tab.classList.toggle('active', isActive);
         tab.setAttribute('aria-selected', isActive);
     });
 
+    if (penSwiper) {
+        penSwiper.destroy(true, true);
+        penSwiper = null;
+    }
+
     const products = getCategoryProducts();
     // 등록된 제품이 없는 탭은 슬라이드를 숨긴다.
     penSlide.hidden = products.length === 0;
     if (!products.length) return;
 
-    const product = products[productState.index];
+    penImg.innerHTML = products
+        .map((p) => `<div class="swiper-slide pen-img-wrap">${penImageHTML(p, p.colors[0])}</div>`)
+        .join('');
+
+    penSwiper = new Swiper(penSwiperEl, {
+        rewind: true, // 마지막 → 처음, 처음 → 마지막으로 이어진다.
+        speed: 500,
+        grabCursor: true, // 마우스 드래그로도 넘길 수 있다(터치 스와이프는 기본).
+        watchOverflow: false, // 제품이 1개여도 화살표를 숨기지 않는다.
+        navigation: { prevEl: '#penPrev', nextEl: '#penNext' },
+        a11y: { enabled: false }, // 화살표 버튼의 alt 텍스트를 그대로 쓴다.
+        on: {
+            slideChange(swiper) {
+                // 이전 슬라이드는 기본 색상으로 되돌리고, 새 슬라이드도 기본 색상부터 보여준다.
+                const prev = products[swiper.previousIndex];
+                if (prev && productState.color !== 0) {
+                    swiper.slides[swiper.previousIndex].innerHTML = penImageHTML(prev, prev.colors[0]);
+                }
+                productState.index = swiper.activeIndex;
+                productState.color = 0;
+                renderProduct();
+            },
+        },
+    });
+
+    productState.index = 0;
+    productState.color = 0;
+    renderProduct();
+}
+
+// 현재 슬라이드의 이미지·컬러칩·제품 정보를 갱신한다.
+function renderProduct() {
+    const product = getCategoryProducts()[productState.index];
     const color = product.colors[productState.color];
 
-    // 이미지가 없으면 칩 색상으로 임시 영역을 보여준다.
-    penImg.innerHTML = color.image
-        ? `<img class="pen-img" src="${color.image}" alt="${product.name} ${color.name}">`
-        : `<div class="pen-img pen-img-temp" style="background:${color.chip}"></div>`;
+    penSwiper.slides[productState.index].innerHTML = penImageHTML(product, color);
 
     colorList.innerHTML = product.colors
-        .map((c, i) => `<li><button type="button" class="color-chip${i === productState.color ? ' active' : ''}" data-color="${i}" style="background:${c.chip}" aria-label="${c.name}" aria-pressed="${i === productState.color}"></button></li>`)
+        .map((c, i) => `<li><button type="button" class="color-chip${i === productState.color ? ' active' : ''}" data-color="${i}" style="background:${c.chip}" aria-pressed="${i === productState.color}"><span class="blind">${c.name}</span></button></li>`)
         .join('');
 
     penPrice.textContent = product.price.toLocaleString('ko-KR');
@@ -115,21 +150,11 @@ function renderProduct() {
     penName.textContent = product.name;
 }
 
-function moveProduct(step) {
-    const count = getCategoryProducts().length;
-    if (!count) return;
-    productState.index = (productState.index + step + count) % count;
-    productState.color = 0;
-    renderProduct();
-}
-
 tabList.addEventListener('click', (e) => {
     const tab = e.target.closest('.tab');
     if (!tab) return;
     productState.category = tab.dataset.category;
-    productState.index = 0;
-    productState.color = 0;
-    renderProduct();
+    buildPenSwiper();
 });
 
 colorList.addEventListener('click', (e) => {
@@ -139,8 +164,5 @@ colorList.addEventListener('click', (e) => {
     renderProduct();
 });
 
-document.getElementById('penPrev').addEventListener('click', () => moveProduct(-1));
-document.getElementById('penNext').addEventListener('click', () => moveProduct(1));
-
-renderProduct();
+buildPenSwiper();
 /* product end */
