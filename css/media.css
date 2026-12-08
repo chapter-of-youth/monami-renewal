@@ -1,0 +1,172 @@
+@charset "utf-8";
+/*
+ * 미디어 쿼리 모음 (모바일 우선)
+ * style.css 다음에 불러온다. 브레이크포인트별로 묶고, 안에서는 style.css 섹션 순서를 따른다.
+ */
+
+/* 768 (tablet) start */
+@media (min-width: 768px) {
+    /* common: 섹션 제목 (h2 .sec-label의 아래 간격 12px은 모바일과 같아 style.css 값을 그대로 쓴다) */
+    .sec-title { font-size: 5.2rem; line-height: 120%; }
+
+    /* header: 햄버거 메뉴 없이 메뉴를 가로로 노출 */
+    .header { height: 64px; }
+    .header::before { height: 12.8rem; }
+    .header .inner { align-items: center; padding: 0 4.688%; }
+    .header .logo img { width: 120px; }
+    .header .menu-icon { display: none; }
+    .header .gnb {
+        position: static;
+        display: block;
+        width: auto;
+        height: auto;
+        max-height: none;
+        padding-top: 0;
+        overflow: visible;
+        background: none;
+        opacity: 1;
+        visibility: visible;
+        transition: none;
+    }
+    .header .gnb-list { flex-direction: row; gap: 24px; }
+    .header .gnb-list a { color: #fff; font-size: 1.4rem; }
+    .header.scrolled .gnb-list a { color: var(--monami-black); }
+
+    /* hero */
+    .hero-section .inner { padding: 0 4.688%; }
+    .hero-title { font-size: 6.4rem; line-height: 120%; }
+    .hero-line { width: 212px; margin: 24px 0; }
+    .hero-sub { font-size: 2rem; line-height: 140%; }
+
+    /* brand */
+    .brand { padding: 120px 0; }
+    .brand .inner {
+        grid-template-columns: 251fr 429fr;
+        grid-template-rows: auto 379px 251px;
+        grid-template-areas:
+            "text text"
+            "box2 box1"
+            "box3 box1";
+        gap: 16px;
+        padding: 0 4.688%;
+    }
+    .img-box1 { align-self: start; height: 518px; }
+    .brand-text { margin-bottom: 64px; }
+    .brand-line { width: 94px; margin: 12px 0; }
+    .brand-sub { font-size: 1.8rem; line-height: 150%; }
+
+    /* product */
+    .product { padding: 120px 0; }
+    .product .inner { padding: 0 4.688%; }
+    .tab-list { margin: 52px -5.172% 36px; padding: 0 5.172%; }
+
+    /*
+     * 펜 슬라이드: .pen-control을 display: contents로 풀어 화살표·컬러칩을 .pen-slide 그리드에 직접 배치한다.
+     * 화살표는 펜 영역(stage) 줄에 놓여 그 높이의 세로 가운데에 온다.
+     */
+    .pen-slide {
+        display: grid;
+        grid-template-columns: 73px 1fr 73px;
+        grid-template-areas:
+            "prev stage next"
+            ".    chips ."
+            "info info  info";
+        align-items: center;
+    }
+    .pen-stage { grid-area: stage; }
+    .pen-circle { width: 518px; height: 518px; }
+    .pen-img { width: 320px; }
+    .pen-control { display: contents; }
+    #penPrev { grid-area: prev; }
+    #penNext { grid-area: next; }
+    .pen-arrow img { width: 73px; height: 73px; }
+    .color-list { grid-area: chips; justify-self: center; gap: 24px; margin: 48px 0 24px; }
+    .color-chip { width: 36px; height: 36px; }
+    .pen-info { grid-area: info; margin-top: 0; }
+    .pen-price { font-size: 2.4rem; }
+    .pen-price strong { font-size: 3.6rem; }
+    .pen-category { font-size: 2.4rem; }
+    .pen-name { font-size: 3.2rem; }
+
+    /* journal */
+    .journal .inner { padding: 0 4.688%; }
+    /* 너비: 287px ÷ 시안 inner 너비 696px(768 - 36 × 2) = 41.236%, 정사각형 */
+    .journal-img-box2 { width: 41.236%; aspect-ratio: 1 / 1; margin-left: -5.172%; }
+
+    /* text-banner */
+    .text-banner .inner { padding: 0 4.688%; }
+
+    /* collection1 */
+    .collection1-obj-doll { width: 304px; }
+
+    /* collection2 */
+    .collection2 .inner { padding: 0 4.688%; }
+
+    /* footer */
+    .footer .inner { padding: 0 4.688%; }
+}
+/* 768 end */
+
+/* 1024 (desktop) start */
+@media (min-width: 1024px) {
+    /* common */
+    /* h3 위에서 8px, 왼쪽에서 4px 떨어진 세로 라벨 (아래→위로 읽힘) */
+    .sec-label {
+        position: absolute;
+        top: 8px;
+        right: calc(100% + 4px);
+        margin-bottom: 0;
+        writing-mode: vertical-rl;
+        transform: rotate(180deg);
+    }
+
+    /* brand */
+    .brand .inner {
+        grid-template-columns: 208fr 208fr 436fr;
+        grid-template-rows: auto 300px 300px;
+        grid-template-areas:
+            "text text box1"
+            "box2 box3 box1"
+            "box2 box4 box1";
+        gap: 20px;
+        padding: 0 66px;
+    }
+    .brand-text { margin-bottom: 74px; }
+    .img-box1 { height: 740px; }
+    .img-box2 { align-self: start; height: 448px; }
+    .img-box4 { display: block; }
+
+    /* journal */
+    /* 데스크탑: 이미지 오른쪽, 이미지 top에 맞춰 위→아래로 읽히는 세로 라벨 */
+    .journal .sec-label {
+        position: static;
+        grid-area: 2 / 1;
+        justify-self: end;
+        align-self: start;
+        width: auto;
+        height: auto;
+        overflow: visible;
+        clip-path: none;
+        transform: translateX(calc(100% + 4px));
+    }
+    .journal-title { grid-area: 1 / 1; }
+    .journal-img-box1 { grid-area: 2 / 1; }
+}
+/* 1024 end */
+
+/* 1440 (wide desktop) start */
+@media (min-width: 1440px) {
+    /* brand */
+    .brand .inner {
+        grid-template-columns: 330fr 330fr 684fr;
+        grid-template-rows: auto 330px 330px;
+        gap: 24px;
+        max-width: 1392px;
+        margin: 0 auto;
+        padding: 0;
+    }
+    .brand-text { margin-bottom: 71px; }
+    .img-box1 { height: 780px; }
+    .img-box2 { height: 480px; }
+}
+/* 1440 end */

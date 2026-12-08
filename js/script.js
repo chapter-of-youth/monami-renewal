@@ -21,6 +21,12 @@ gnb.addEventListener('click', (e) => {
     if (e.target.closest('a')) setMenu(false);
 });
 
+// 태블릿 이상은 메뉴가 항상 노출되므로, 모바일에서 열어둔 채 화면을 넓히면 닫아준다.
+const tabletUp = window.matchMedia('(min-width: 768px)');
+tabletUp.addEventListener('change', (e) => {
+    if (e.matches) setMenu(false);
+});
+
 // brand 섹션 top이 header 하단에 닿으면 일반 섹션용 header로 바꾼다.
 const brand = document.getElementById('brand');
 
@@ -37,6 +43,8 @@ updateHeader();
 const hero = document.getElementById('hero');
 const hero2 = document.getElementById('hero2');
 const hero3 = document.getElementById('hero3');
+const heroDim = document.getElementById('heroDim');
+const HERO_DIM_MAX = 0.6; // 비디오가 다 올라왔을 때 딤 투명도
 
 function updateHero() {
     // 화면 높이만큼 스크롤할 때마다 한 단계씩 진행한다.
@@ -45,8 +53,10 @@ function updateHero() {
     const clamp = (value) => Math.min(Math.max(value, 0), 1);
 
     hero2.style.opacity = clamp(scrolled / step);
+    // hero3가 올라온 정도(0~1)
+    const rise = clamp(scrolled / step - 1);
     // hero3의 top이 화면 상단까지 남은 거리(px)
-    const top = step * (1 - clamp(scrolled / step - 1));
+    const top = step * (1 - rise);
     // 너비: 0%에서 90%까지 커지고(top 200px), top 100px에서 100%가 된다.
     const width = top > 200
         ? 90 * (step - top) / (step - 200)
@@ -54,6 +64,7 @@ function updateHero() {
 
     hero3.style.transform = `translateY(${top}px)`;
     hero3.style.clipPath = `inset(0 ${(100 - width) / 2}%)`;
+    heroDim.style.opacity = rise * HERO_DIM_MAX;
 }
 
 window.addEventListener('scroll', updateHero, { passive: true });
@@ -86,6 +97,9 @@ const penImageHTML = (product, color) => (color.image
     ? `<img class="pen-img" src="${color.image}" alt="${product.name} ${color.name}">`
     : `<div class="pen-img pen-img-temp" style="background:${color.chip}"></div>`);
 
+// 데이터 순서(index)로 슬라이드 요소를 찾는다.
+const getPenSlide = (index) => penImg.querySelector(`[data-index="${index}"]`);
+
 // 탭이 바뀔 때마다 해당 카테고리 제품으로 슬라이드를 새로 만든다.
 function buildPenSwiper() {
     tabList.querySelectorAll('.tab').forEach((tab) => {
@@ -105,24 +119,25 @@ function buildPenSwiper() {
     if (!products.length) return;
 
     penImg.innerHTML = products
-        .map((p) => `<div class="swiper-slide pen-img-wrap">${penImageHTML(p, p.colors[0])}</div>`)
+        .map((p, i) => `<div class="swiper-slide pen-img-wrap" data-index="${i}">${penImageHTML(p, p.colors[0])}</div>`)
         .join('');
 
     penSwiper = new Swiper(penSwiperEl, {
-        rewind: true, // 마지막 → 처음, 처음 → 마지막으로 이어진다.
+        loop: products.length > 1, // 제품이 1개면 loop가 동작하지 않아 끈다.
         speed: 500,
         grabCursor: true, // 마우스 드래그로도 넘길 수 있다(터치 스와이프는 기본).
         watchOverflow: false, // 제품이 1개여도 화살표를 숨기지 않는다.
         navigation: { prevEl: '#penPrev', nextEl: '#penNext' },
         a11y: { enabled: false }, // 화살표 버튼의 alt 텍스트를 그대로 쓴다.
         on: {
-            slideChange(swiper) {
+            // loop에서는 슬라이드 DOM 순서가 바뀌므로 realIndex(데이터 순서)를 기준으로 한다.
+            realIndexChange(swiper) {
                 // 이전 슬라이드는 기본 색상으로 되돌리고, 새 슬라이드도 기본 색상부터 보여준다.
-                const prev = products[swiper.previousIndex];
+                const prev = products[swiper.previousRealIndex];
                 if (prev && productState.color !== 0) {
-                    swiper.slides[swiper.previousIndex].innerHTML = penImageHTML(prev, prev.colors[0]);
+                    getPenSlide(swiper.previousRealIndex).innerHTML = penImageHTML(prev, prev.colors[0]);
                 }
-                productState.index = swiper.activeIndex;
+                productState.index = swiper.realIndex;
                 productState.color = 0;
                 renderProduct();
             },
@@ -139,7 +154,7 @@ function renderProduct() {
     const product = getCategoryProducts()[productState.index];
     const color = product.colors[productState.color];
 
-    penSwiper.slides[productState.index].innerHTML = penImageHTML(product, color);
+    getPenSlide(productState.index).innerHTML = penImageHTML(product, color);
 
     colorList.innerHTML = product.colors
         .map((c, i) => `<li><button type="button" class="color-chip${i === productState.color ? ' active' : ''}" data-color="${i}" style="background:${c.chip}" aria-pressed="${i === productState.color}"><span class="blind">${c.name}</span></button></li>`)

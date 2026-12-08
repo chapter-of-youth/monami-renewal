@@ -114,18 +114,6 @@ body { font-family: 'Pretendard'; }
     word-break: keep-all;
 }
 .sec-title strong { font-weight: 700; }
-
-@media (min-width: 1024px) {
-    /* h3 위에서 8px, 왼쪽에서 4px 떨어진 세로 라벨 (아래→위로 읽힘) */
-    .sec-label {
-        position: absolute;
-        top: 8px;
-        right: calc(100% + 4px);
-        margin-bottom: 0;
-        writing-mode: vertical-rl;
-        transform: rotate(180deg);
-    }
-}
 /* common end */
 
 /* header start */
@@ -221,10 +209,6 @@ body { font-family: 'Pretendard'; }
 .header.scrolled .logo .logo-white { display: none; }
 .header.scrolled .logo .logo-black { display: block; }
 .header.scrolled .menu-icon span:not(.blind) { background: var(--monami-black); }
-
-@media (min-width: 768px) {
-    .header .inner { padding: 14px 4.688%; }
-}
 /* header end */
 
 /* hero start */
@@ -271,16 +255,23 @@ body { font-family: 'Pretendard'; }
     word-break: keep-all;
 }
 .hero1 .hero-sub { opacity: 0; }
+/* hero3(비디오)가 올라오는 동안 뒤 화면을 어둡게 덮는 딤. 투명도는 JS에서 조절 */
+.hero-dim {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: #000;
+    opacity: 0;
+    pointer-events: none;
+}
 .hero3 {
     background: #000;
     transform: translateY(100%);
     clip-path: inset(0 50%);
 }
 .hero-video { width: 100%; height: 100%; object-fit: cover; }
-
-@media (min-width: 768px) {
-    .hero-section .inner { padding: 0 4.688%; }
-}
 /* hero end */
 
 /* brand start */
@@ -322,51 +313,6 @@ body { font-family: 'Pretendard'; }
 .img-box2 { grid-area: box2; background-image: url(./../img/brand-img2.png); background-position: center 85%; }
 .img-box3 { grid-area: box3; background-image: url(./../img/brand-img3.png); }
 .img-box4 { grid-area: box4; display: none; }
-
-@media (min-width: 768px) {
-    .brand .inner {
-        grid-template-columns: 251fr 429fr;
-        grid-template-rows: auto 379px 251px;
-        grid-template-areas:
-            "text text"
-            "box2 box1"
-            "box3 box1";
-        gap: 16px;
-        padding: 0 4.688%;
-    }
-    .img-box1 { align-self: start; height: 518px; }
-}
-
-@media (min-width: 1024px) {
-    .brand .inner {
-        grid-template-columns: 208fr 208fr 436fr;
-        grid-template-rows: auto 300px 300px;
-        grid-template-areas:
-            "text text box1"
-            "box2 box3 box1"
-            "box2 box4 box1";
-        gap: 20px;
-        padding: 0 66px;
-    }
-    .brand-text { margin-bottom: 74px; }
-    .img-box1 { height: 740px; }
-    .img-box2 { align-self: start; height: 448px; }
-    .img-box4 { display: block; }
-}
-
-@media (min-width: 1440px) {
-    .brand .inner {
-        grid-template-columns: 330fr 330fr 684fr;
-        grid-template-rows: auto 330px 330px;
-        gap: 24px;
-        max-width: 1392px;
-        margin: 0 auto;
-        padding: 0;
-    }
-    .brand-text { margin-bottom: 71px; }
-    .img-box1 { height: 780px; }
-    .img-box2 { height: 480px; }
-}
 /* brand end */
 
 /* product start */
@@ -462,11 +408,6 @@ body { font-family: 'Pretendard'; }
     font-size: 2rem;
     font-weight: 500;
 }
-
-@media (min-width: 768px) {
-    .product .inner { padding: 0 4.688%; }
-    .tab-list { margin: 32px -5.172% 24px; padding: 0 5.172%; }
-}
 /* product end */
 
 /* journal start */
@@ -534,34 +475,15 @@ body { font-family: 'Pretendard'; }
 }
 .journal-more img { margin-left: 4px; vertical-align: bottom; padding-bottom: 5px; }
 
-/* inner padding만큼 왼쪽으로 빼서 화면 끝에 붙인다. (% 환산은 .tab-list 주석 참고) */
+/*
+ * inner padding만큼 왼쪽으로 빼서 화면 끝에 붙인다. (% 환산은 .tab-list 주석 참고)
+ * 너비: 191px ÷ 시안 inner 너비 342px = 55.848%, 높이는 시안 비율(191 × 197) 유지
+ */
 .journal-img-box2 {
-    width: 191px;
-    height: 197px;
+    width: 55.848%;
+    aspect-ratio: 191 / 197;
     margin: 70px 0 0 -7.018%;
     background: url('./../img/journal-sub-img.png') no-repeat center / cover;
-}
-
-@media (min-width: 768px) {
-    .journal .inner { padding: 0 4.688%; }
-    .journal-img-box2 { margin-left: -5.172%; }
-}
-
-@media (min-width: 1024px) {
-    /* 데스크탑: 이미지 오른쪽, 이미지 top에 맞춰 위→아래로 읽히는 세로 라벨 */
-    .journal .sec-label {
-        position: static;
-        grid-area: 2 / 1;
-        justify-self: end;
-        align-self: start;
-        width: auto;
-        height: auto;
-        overflow: visible;
-        clip-path: none;
-        transform: translateX(calc(100% + 4px));
-    }
-    .journal-title { grid-area: 1 / 1; }
-    .journal-img-box1 { grid-area: 2 / 1; }
 }
 /* journal end */
 
@@ -597,10 +519,6 @@ body { font-family: 'Pretendard'; }
     font-family: 'MiryangYeongnamru', cursive;
     font-size: 5.6rem;
     font-weight: normal;
-}
-
-@media (min-width: 768px) {
-    .text-banner .inner { padding: 0 4.688%; }
 }
 /* text-banner end */
 
@@ -642,10 +560,6 @@ body { font-family: 'Pretendard'; }
     font-size: 2rem;
     font-weight: 400;
     text-decoration: underline;
-}
-
-@media (min-width: 768px) {
-    .collection1-obj-doll { width: 304px; }
 }
 /* collection1 end */
 
@@ -715,10 +629,6 @@ body { font-family: 'Pretendard'; }
     font-weight: 400;
     line-height: 150%;
 }
-
-@media (min-width: 768px) {
-    .collection2 .inner { padding: 0 4.688%; }
-}
 /* collection2 end */
 
 /* footer start */
@@ -755,9 +665,5 @@ body { font-family: 'Pretendard'; }
     font-size: 1.3rem;
     font-weight: 400;
     line-height: 140%;
-}
-
-@media (min-width: 768px) {
-    .footer .inner { padding: 0 4.688%; }
 }
 /* footer end */
