@@ -89,21 +89,73 @@
     .pen-name { font-size: 3.2rem; }
 
     /* journal */
+    .journal { padding-top: 120px; }
     .journal .inner { padding: 0 4.688%; }
-    /* 너비: 287px ÷ 시안 inner 너비 696px(768 - 36 × 2) = 41.236%, 정사각형 */
-    .journal-img-box2 { width: 41.236%; aspect-ratio: 1 / 1; margin-left: -5.172%; }
+    /* h2(.sec-label)는 style.css 규칙으로 1024 미만에서 계속 숨김 */
+    .journal-title { font-size: 4rem; justify-self: start; }
+    .journal-title span { font-size: 18rem; line-height: 90px; }
+    /* 너비: 607px ÷ 시안 inner 너비 696px(768 - 36 × 2) = 87.213%, 153 줄(90px)의 절반만큼 겹침 */
+    .journal-img-box1 { width: 87.213%; height: 320px; margin: -45px 0 0 auto; }
+    .journal-text { margin-top: 36px; }
+    .journal-lead { font-size: 2rem; }
+    .journal-desc { font-size: 1.8rem; }
+    .journal-more { font-size: 1.8rem; }
+    .journal-more img { width: 60px; }
+    /* 너비: 287px ÷ 696px = 41.236%, 정사각형 */
+    .journal-img-box2 { width: 41.236%; height: auto; aspect-ratio: 1 / 1; margin-left: -5.172%; }
 
     /* text-banner */
+    .text-banner { padding: 240px 0; }
     .text-banner .inner { padding: 0 4.688%; }
+    .text-banner-sub { font-size: 2.8rem; }
+    .text-banner-main { margin-top: 16px; font-size: 3.2rem; }
+    .text-banner-line { height: 80px; margin: 36px auto; }
+    .text-banner-point { font-size: 8.4rem; }
 
     /* collection1 */
+    .collection1 { padding: 120px 0; }
     .collection1-obj-doll { width: 304px; }
+    .collection1-collab { font-size: 2.4rem; }
+    .collection1-title { font-size: 7.2rem; }
+    .collection1-more { font-size: 2rem; }
 
     /* collection2 */
+    .collection2 { padding: 120px 0; }
     .collection2 .inner { padding: 0 4.688%; }
+    .collection2-badge-box { margin-bottom: 86px; }
+    .collection2-badge { width: 240px; }
+    /*
+     * 이미지 박스와 제목의 top을 0으로 맞춘다. (제목 morning/yellow는 inner 양끝에 그대로 붙는다.)
+     * - 이미지 박스 너비: 518px ÷ 시안 inner 너비 696px(768 - 36 × 2) = 74.425%, 가운데 정렬
+     * - 펜: 너비 240px(badge 자리를 침범해도 정상), 높이 = 240 × 795 ÷ 266 = 717px
+     *   펜 가운데를 이미지 박스 가운데(428px ÷ 2 = 214px)에 맞춘다: 214 - 717 ÷ 2 = -144.5px
+     *   가로 위치는 모바일 비율(박스 너비의 20.251%)을 유지한다: 20.251% × 74.425% = 15.072%
+     */
+    .collection2-img-box { top: 0; left: 12.7875%; width: 74.425%; height: 428px; }
+    /* 배경 이미지 자체 크기 조정용 (background-size 등) */
+    .collection2-img-box { background-size: 140%; background-position: left 40%; }
+    .collection2-title { top: 0; font-size: 10rem; }
+    .collection2-pen { left: calc(50% - 15.072%); width: 240px; margin-top: -144.5px; }
+    .collection2-desc { margin-top: 24px; font-size: 1.8rem; }
 
     /* footer */
-    .footer .inner { padding: 0 4.688%; }
+    .footer { padding: 80px 0; }
+    /* 로고(왼쪽)와 메뉴(오른쪽)를 한 줄에 두고 아래 기준으로 맞춘다. 나머지 요소는 두 칸을 가로지른다. */
+    .footer .inner {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: end;
+        padding: 0 4.688%;
+    }
+    .footer-line, .footer-bottom { grid-column: 1 / -1; }
+    /* 공식 사이트 링크와 저작권 문구를 한 줄에 나란히, 위쪽 기준으로 맞춘다. */
+    .footer-bottom { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
+    .footer-site { font-size: 1.6rem; }
+    .footer-site img { width: 24px; height: 24px; }
+    .footer-logo img { width: 120px; }
+    .footer-menu { gap: 24px; margin-top: 0; }
+    .footer-menu a { font-size: 1.4rem; }
+    .footer-copy { margin-top: 0; font-size: 1.6rem; line-height: 140%; text-align: right; }
 }
 /* 768 end */
 
@@ -120,7 +172,39 @@
         transform: rotate(180deg);
     }
 
+    /* header */
+    .header { height: 72px; }
+    .header::before { height: 14.4rem; }
+    .header .logo img { width: 180px; }
+    .header .gnb-list { gap: 24px; }
+    .header .gnb-list a { font-size: 1.6rem; }
+
+    /* hero */
+    .hero-title { font-size: 6.4rem; line-height: 120%; }
+    .hero-line { width: 212px; }
+    .hero-sub { font-size: 2rem; line-height: 140%; }
+
+    /* product */
+    .product { padding: 180px 0; }
+    /* 좌우 -5.172%는 inner padding(4.688%) 환산값이라 그대로 두고 위/아래만 바꾼다. */
+    .tab-list { gap: 8px; margin: 52px -5.172% 64px; }
+    .pen-slide { grid-template-columns: 100px 1fr 100px; }
+    .pen-circle { width: 580px; height: 580px; }
+    .pen-img { width: 360px; }
+    .pen-arrow img { width: 100px; height: 100px; }
+    .color-list { margin: 72px 0 36px; }
+    .pen-price { font-size: 2.4rem; }
+    .pen-price strong { font-size: 3.6rem; }
+    .pen-category { margin: 12px 0 4px; font-size: 2.4rem; }
+    .pen-name { font-size: 3.2rem; }
+
     /* brand */
+    /* 줄바꿈 없이 한 줄로 두어 열 너비를 넘어 오른쪽 이미지(box1) 위에 겹치게 한다. */
+    .brand-text { position: relative; z-index: 1; }
+    .brand .sec-title { font-size: 5.2rem; line-height: 120%; white-space: nowrap; }
+    .brand { padding: 180px 0; }
+    .brand-line { width: 94px; margin: 12px 0; }
+    .brand-sub { font-size: 1.8rem; line-height: 150%; }
     .brand .inner {
         grid-template-columns: 208fr 208fr 436fr;
         grid-template-rows: auto 300px 300px;
@@ -134,7 +218,8 @@
     .brand-text { margin-bottom: 74px; }
     .img-box1 { height: 740px; }
     .img-box2 { align-self: start; height: 448px; }
-    .img-box4 { display: block; }
+    .img-box3 { height: 300px; background-position: right center; }
+    .img-box4 { display: block; height: 300px; background-image: url(./../img/brand-img4.png); }
 
     /* journal */
     /* 데스크탑: 이미지 오른쪽, 이미지 top에 맞춰 위→아래로 읽히는 세로 라벨 */
