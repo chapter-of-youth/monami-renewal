@@ -172,6 +172,20 @@
         transform: rotate(180deg);
     }
 
+    /* container: 좌우 padding 대신 너비를 고정해 가운데 정렬 */
+    .header .inner,
+    .hero-section .inner,
+    .brand .inner,
+    .product .inner,
+    .journal .inner,
+    .text-banner .inner,
+    .collection2 .inner,
+    .footer .inner {
+        max-width: 892px;
+        margin: 0 auto;
+        padding: 0;
+    }
+
     /* header */
     .header { height: 72px; }
     .header::before { height: 14.4rem; }
@@ -180,14 +194,16 @@
     .header .gnb-list a { font-size: 1.6rem; }
 
     /* hero */
+    /* flex 세로 배치에서 margin: 0 auto 때문에 inner가 내용 너비로 줄어 가운데로 오므로, 너비를 채워 왼쪽에 붙인다. */
+    .hero-section .inner { width: 100%; }
     .hero-title { font-size: 6.4rem; line-height: 120%; }
     .hero-line { width: 212px; }
     .hero-sub { font-size: 2rem; line-height: 140%; }
 
     /* product */
     .product { padding: 180px 0; }
-    /* 좌우 -5.172%는 inner padding(4.688%) 환산값이라 그대로 두고 위/아래만 바꾼다. */
-    .tab-list { gap: 8px; margin: 52px -5.172% 64px; }
+    /* inner padding이 없어졌으므로 좌우 음수 margin·padding도 0으로 되돌린다. */
+    .tab-list { gap: 8px; margin: 52px 0 64px; padding: 0; }
     .pen-slide { grid-template-columns: 100px 1fr 100px; }
     .pen-circle { width: 580px; height: 580px; }
     .pen-img { width: 360px; }
@@ -213,7 +229,6 @@
             "box2 box3 box1"
             "box2 box4 box1";
         gap: 20px;
-        padding: 0 66px;
     }
     .brand-text { margin-bottom: 74px; }
     .img-box1 { height: 740px; }
@@ -228,14 +243,85 @@
         grid-area: 2 / 1;
         justify-self: end;
         align-self: start;
+        margin-top: -45px; /* img-box1의 margin-top(-45px)과 같은 값: 윗면을 같은 선에 맞춘다. */
         width: auto;
         height: auto;
         overflow: visible;
         clip-path: none;
         transform: translateX(calc(100% + 4px));
     }
-    .journal-title { grid-area: 1 / 1; }
+    .journal-title { grid-area: 1 / 1; left: -76px; }
     .journal-img-box1 { grid-area: 2 / 1; }
+    /* 섹션 위/아래 padding 없이 화면 높이(100vh)에 맞추고, 내용은 세로 가운데에 둔다. */
+    .journal { position: relative; height: 100vh; padding: 0; }
+    .journal .inner { display: flex; flex-direction: column; justify-content: center; height: 100%; }
+    .journal-main, .journal-text { position: relative; z-index: 1; }
+    /* journal-main을 이미지 너비(588px)로 줄여 오른쪽에 두면 h3(justify-self: start)가 이미지 왼쪽 상단에 겹친다. */
+    .journal-main { width: 588px; margin-left: auto; }
+    .journal-title { font-size: 4rem; line-height: 1; }
+    .journal-title span { font-size: 18rem; line-height: 90px; }
+    /* 높이: 320px ÷ 시안 브라우저 높이 768px = 41.667vh (153 줄 90px의 절반만큼 겹침) */
+    .journal-img-box1 { width: 100%; height: 41.667vh; margin: -45px 0 0; }
+    .journal-text { margin-top: 0; }
+    .journal-lead { margin-top: 36px; font-size: 2rem; }
+    .journal-desc { margin-top: 8px; font-size: 1.8rem; line-height: 120%; }
+    .journal-more { margin-top: 52px; font-size: 1.8rem; }
+    /* 화면 왼쪽 끝에 붙여 섹션 높이를 가득 채우고, ::before로 검정 20% dim을 깐다. */
+    .journal-img-box2 {
+        position: absolute;
+        top: 0;
+        left: 0;
+        z-index: 0;
+        width: 426px;
+        height: 100%;
+        margin: 0;
+        aspect-ratio: auto;
+    }
+    .journal-img-box2::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.2);
+    }
+
+    /* collection1 */
+    .collection1 { padding-top: 190px; background: linear-gradient(to bottom, #C9E5E6, #CDE7E8); }
+    .collection1-collab { font-size: 2.4rem; }
+    /* 쌓임 순서: 메인 이미지(auto) < objects(1) < title(2) */
+    .collection1-title { position: relative; z-index: 2; margin-top: 8px; font-size: 7.2rem; }
+    /* title 오른쪽(container 892px 오른쪽 끝 기준)에 배치. 위치는 top/right로 조정 */
+    .collection1-objects {
+        display: block;
+        position: absolute;
+        top: 120px;
+        right: max(0px, calc(50% - 446px));
+        z-index: 1;
+        width: 191px;
+        height: auto;
+        pointer-events: none;
+    }
+    .collection1-more { font-size: 2rem; }
+
+    /* collection2 */
+    .collection2 { padding: 120px 0; }
+    .collection2-badge-box { width: 240px; margin: 0 auto 64px; }
+    /* 이미지 박스: 740px, inner(892px) 가운데 정렬 → left (892 - 740) ÷ 2 = 76px */
+    .collection2-img-box { left: 76px; width: 740px; height: 456px; background-size: 110%; }
+    .collection2-title { top: 22px; font-size: 12rem; }
+    /*
+     * 펜: 너비 240px, 높이 240 × 795 ÷ 266 = 717px
+     * 세로: 펜 가운데를 이미지 박스 가운데에 맞춘다. 456 ÷ 2 - 717 ÷ 2 = -130.5px
+     * 가로: 박스 너비의 20.251% 왼쪽 (740 × 20.251% = 150px)
+     */
+    .collection2-pen { left: calc(50% - 150px); width: 240px; margin-top: -130.5px; }
+    .collection2-desc { margin-top: 24px; font-size: 1.8rem; line-height: 150%; }
+
+    /* text-banner */
+    .text-banner { padding: 320px 0; }
+    .text-banner-sub { font-size: 2.8rem; }
+    .text-banner-main { margin-top: 16px; font-size: 3.2rem; }
+    .text-banner-line { height: 80px; margin: 36px auto; }
+    .text-banner-point { font-size: 8.4rem; }
 }
 /* 1024 end */
 
@@ -255,3 +341,99 @@
     .img-box2 { height: 480px; }
 }
 /* 1440 end */
+
+/* 1920 (large desktop) start */
+@media (min-width: 1920px) {
+    /* container */
+    .header .inner,
+    .hero-section .inner,
+    .brand .inner,
+    .product .inner,
+    .journal .inner,
+    .text-banner .inner,
+    .collection2 .inner,
+    .footer .inner {
+        max-width: 1392px;
+    }
+
+    /* header */
+    .header { height: 80px; }
+    .header::before { height: 160px; }
+    .header .logo img { width: 200px; }
+    .header .gnb-list { gap: 36px; }
+
+    /* brand: img-box1·2 높이(780·480px), 행 330px, 간격 24px은 1440 블록 값 그대로 */
+    .brand { padding: 200px 0; }
+    .img-box3, .img-box4 { height: 330px; }
+
+    /*
+     * collection1: 구성품 이미지(collection1-desktop1920.png)를 섹션 배경으로 깔고, 본문 이미지 박스는 숨긴다.
+     * 배경 이미지는 110%로 늘려 가운데 위(center top)에 맞춘다. 아래의 그라디언트는 이미지 밖 빈 곳을 채운다.
+     */
+    .collection1 {
+        height: 1156px;
+        max-height: 1156px;
+        padding-top: 140px; /* collab: 섹션 위에서 140px */
+        background:
+            url('./../img/collection1-desktop1920.png') no-repeat center top / 110%,
+            linear-gradient(to bottom, #C9E5E6, #CDE7E8);
+    }
+    .collection1-title { margin-top: 24px; } /* collab과의 간격 */
+    .collection1-img-box { display: none; }
+    /* more: 섹션 바닥에서 130px, 가로 가운데 */
+    .collection1-more {
+        position: absolute;
+        bottom: 8%;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+    /* 왼쪽 위 장식 이미지: 크기·위치 조정용 */
+    .collection1-obj-doll { width: 480px; }
+    /* title 오른쪽 objects 이미지: 크기·위치 조정용 */
+    .collection1-objects { top: 78px; }
+
+    /* collection2: desc의 글자 크기·line-height는 1024 블록 값 그대로 */
+    .collection2 { max-height: 1156px; padding: 150px 0; }
+    /* 이미지 박스: 920px, inner(1392px) 가운데 정렬 → left (1392 - 920) ÷ 2 = 236px */
+    .collection2-img-box { left: 236px; width: 920px; height: 532px; background-size: 100%; }
+    .collection2-title { font-size: 18rem; }
+    /*
+     * 펜: 너비 266px, 높이 266 × 795 ÷ 266 = 795px
+     * 세로: 펜 가운데를 이미지 박스 가운데에 맞춘다. 532 ÷ 2 - 795 ÷ 2 = -131.5px
+     * 가로: 박스 너비의 20.251% 왼쪽 (920 × 20.251% = 186.3px)
+     */
+    .collection2-pen { left: calc(50% - 210px); width: 266px; margin-top: -131.5px; }
+    /*
+     * desc: 이미지 박스 아래 64px. 펜이 박스 아래로 131.5px 튀어나와 영역 높이를 정하므로
+     * margin-top = 64 - 131.5 = -67.5px
+     */
+    .collection2-desc { margin-top: -67.5px; }
+
+    /* footer */
+    .footer { padding: 120px 0; }
+    .footer-logo img { width: 200px; }
+    .footer-menu { gap: 36px; }
+    .footer-menu a { font-size: 1.8rem; }
+    .footer-line { margin: 72px 0; }
+    .footer-site { font-size: 1.8rem; }
+    .footer-copy { font-size: 1.8rem; }
+
+    /* journal: lead·desc·more 글자 크기는 1024 블록 값 그대로 */
+    .journal-main { width: 802px; }
+    .journal-img-box1 { max-height: 320px; }
+    /* 너비: 594px ÷ 시안 화면 너비 1920px = 30.9375% (섹션 기준) */
+    .journal-img-box2 { width: 30.9375%; }
+    .journal-img-box2::before { display: none; }
+
+    /* text-banner: padding 320px, sub 28px, line 높이 80px, point 84px는 1024 블록 값 그대로 */
+    .text-banner-main { margin-top: 24px; }
+    .text-banner-line { margin: 32px auto; }
+
+    /* product */
+    .product { padding: 200px 0; }
+    /* title(왼쪽)과 tab-list(오른쪽)를 한 줄에 두고 밑면을 맞춘다. 펜 슬라이드는 아래 줄 전체를 쓴다. */
+    .product .inner { display: grid; grid-template-columns: 1fr auto; align-items: end; }
+    .product .tab-list { margin: 0; }
+    .product .pen-slide { grid-column: 1 / -1; margin-top: 80px; }
+}
+/* 1920 end */

@@ -552,6 +552,8 @@ body { font-family: 'Pretendard'; }
     font-weight: 400;
     word-break: keep-all;
 }
+/* 데스크탑(1024~)에서만 title 오른쪽에 노출 */
+.collection1-objects { display: none; }
 .collection1-img-box { margin: 16px 0 76px; }
 .collection1-img-box img { display: block; width: 100%; height: auto; }
 .collection1-more {
@@ -657,7 +659,7 @@ body { font-family: 'Pretendard'; }
     font-size: 1.4rem;
     font-weight: 400;
 }
-.footer-site img { margin-left: 4px; padding-bottom: 2px; vertical-align: middle; }
+.footer-site img { margin-left: 4px; margin-bottom: 2px; vertical-align: middle; }
 .footer-copy {
     margin-top: 12px;
     color: #999;
