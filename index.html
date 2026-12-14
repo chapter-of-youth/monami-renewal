@@ -9,8 +9,6 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&family=Ballet&family=Boldonse&family=Gaegu&display=swap">
-    <!-- Swiper: product 펜 슬라이드 -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/media.css">
 </head>
@@ -64,7 +62,7 @@
                 </div><!-- #hero2 -->
                 <div class="hero-dim" id="heroDim"></div>
                 <div class="hero-section hero3" id="hero3">
-                    <video class="hero-video" poster="img/hero3%20임시%20이미지.png" muted loop playsinline></video>
+                    <video class="hero-video" id="heroVideo" src="img/monami_brand_web_60.mp4" muted loop playsinline preload="metadata"></video>
                 </div><!-- #hero3 -->
             </div><!-- .hero-stage -->
         </section><!-- #hero -->
@@ -94,24 +92,29 @@
                 </div><!-- .sec-heading -->
                 <!-- 탭·슬라이드 내용은 js/products.js 데이터로 채운다. -->
                 <ul class="tab-list" id="tabList" role="tablist"></ul><!-- #tabList -->
-                <div class="pen-slide" id="penSlide">
-                    <div class="pen-stage">
+                <div class="pen-picker" id="penPicker">
+                    <!-- 필통: 뒤쪽 입구 → 펜 → 앞쪽 몸통 순으로 겹쳐, 펜 아랫부분이 필통에 가려진다. -->
+                    <div class="pen-cup" id="penCup">
+                        <img class="pen-cup-back" src="img/pen-cup-back.png" alt="">
+                        <ul class="cup-pens" id="cupPens"></ul>
+                        <img class="pen-cup-front" src="img/pen-cup-front.png" alt="">
+                        <button type="button" class="blind" id="cupShake">필통을 흔들어 펜 섞기</button>
+                    </div><!-- #penCup -->
+                    <p class="pen-empty" id="penEmpty" hidden>제품 준비 중입니다.</p>
+                    <div class="pen-stage" id="penStage">
                         <span class="pen-circle"></span>
-                        <div class="swiper pen-swiper" id="penSwiper">
-                            <div class="swiper-wrapper" id="penImg"></div>
-                        </div><!-- #penSwiper -->
-                    </div><!-- .pen-stage -->
-                    <div class="pen-control">
-                        <button type="button" class="pen-arrow" id="penPrev"><img src="img/pen-slide-left.svg" alt="이전 제품"></button>
-                        <ul class="color-list" id="colorList"></ul>
-                        <button type="button" class="pen-arrow" id="penNext"><img src="img/pen-slide-right.svg" alt="다음 제품"></button>
-                    </div><!-- .pen-control -->
-                    <div class="pen-info">
-                        <p class="pen-price"><strong id="penPrice"></strong>원</p>
-                        <p class="pen-category" id="penCategory"></p>
+                        <div class="pen-art" id="penArt"></div>
+                    </div><!-- #penStage -->
+                    <div class="pen-info" id="penInfo">
                         <h4 class="pen-name" id="penName"></h4>
-                    </div><!-- .pen-info -->
-                </div><!-- #penSlide -->
+                        <p class="pen-category" id="penCategory"></p>
+                        <p class="pen-price"><strong id="penPrice"></strong>원</p>
+                        <div class="pen-color">
+                            <span class="pen-color-label">Color</span>
+                            <ul class="color-list" id="colorList"></ul>
+                        </div>
+                    </div><!-- #penInfo -->
+                </div><!-- #penPicker -->
             </div><!-- .inner -->
         </section><!-- #product -->
 
@@ -195,7 +198,6 @@
         </div><!-- .inner -->
     </footer><!-- .footer -->
 
-    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
     <script src="js/products.js"></script>
     <script src="js/script.js"></script>
 </body>

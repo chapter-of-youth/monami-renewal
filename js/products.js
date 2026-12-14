@@ -1,7 +1,8 @@
 /*
  * 제품 등록 시트
  * - CATEGORIES: product 섹션 탭. key는 제품의 category 값과 맞춘다.
- * - PRODUCTS: 탭별 슬라이드에 들어갈 제품. 배열 순서대로 슬라이드된다.
+ * - PRODUCTS: 탭별 필통에 들어갈 제품. 배열 순서대로 필통 왼쪽부터 꽂힌다.
+ *   main   : true면 처음 화면에서 선택되어 있는 제품 (없으면 첫 번째 제품)
  *   colors[].chip  : 컬러 칩 색상
  *   colors[].image : 해당 색상의 펜 이미지 경로 (비워두면 칩 색상으로 임시 영역 표시)
  */
@@ -15,28 +16,53 @@ const CATEGORIES = {
 const PRODUCTS = [
     {
         category: 'premium',
+        name: '153 아이디 만년필',
+        price: 0,
+        colors: [
+            { name: '레드', chip: '#D7323E', image: 'img/pen-153_id_fountain.png' },
+        ],
+    },
+    {
+        category: 'premium',
+        name: '153 네오 만년필',
+        price: 0,
+        colors: [
+            { name: '블랙', chip: '#222222', image: 'img/pen-153_neo.png' },
+        ],
+    },
+    {
+        category: 'premium',
+        name: '153 아이디',
+        price: 0,
+        colors: [
+            { name: '다크 그레이', chip: '#444444', image: 'img/pen-153_id.png' },
+        ],
+    },
+    {
+        category: 'premium',
+        name: '프러스 프라임',
+        price: 0,
+        colors: [
+            { name: '실버', chip: '#C0C3C6', image: 'img/pen-prus_prime.png' },
+        ],
+    },
+    {
+        category: 'premium',
+        name: '153 골드',
+        price: 0,
+        colors: [
+            { name: '골드', chip: '#E3B820', image: 'img/pen-153_gold.png' },
+        ],
+    },
+    {
+        category: 'premium',
         name: '153 리스펙트 리파인',
         price: 42000,
+        main: true,
         colors: [
-            { name: '블루', chip: '#B4C6E7', image: 'img/153_respect_refine-blue.png' },
-            { name: '피치', chip: '#F9C9A6', image: '' },
-            { name: '그레이', chip: '#86959C', image: '' },
-        ],
-    },
-    {
-        category: 'premium',
-        name: '샘플 제품 2',
-        price: 0,
-        colors: [
-            { name: '블랙', chip: '#444444', image: '' },
-        ],
-    },
-    {
-        category: 'premium',
-        name: '샘플 제품 3',
-        price: 0,
-        colors: [
-            { name: '레드', chip: '#D7323E', image: '' },
+            { name: '블루바이올렛', chip: '#B4C6E7', image: 'img/pen-153_respect_refine-blue.png' },
+            { name: '로즈골드', chip: '#F9C9A6', image: 'img/pen-153_respect_refine-RG.png' },
+            { name: '실버그레이', chip: '#86959C', image: 'img/pen-153_respect_refine-SG.png' },
         ],
     },
 ];

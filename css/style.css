@@ -352,32 +352,112 @@ body { font-family: 'Pretendard'; }
     color: #fff;
 }
 
-/* 펜 슬라이드 */
-.pen-slide[hidden] { display: none; }
-/* 원과 펜을 같은 칸에 겹쳐 가운데 정렬. 펜이 원보다 길면 칸이 펜 높이만큼 늘어난다. */
-.pen-stage { display: grid; place-items: center; }
+/*
+ * 펜 고르기: 필통(cup) → 선택한 펜(stage) → 제품 정보(info)
+ * 크기는 변수로 해상도마다 바꾼다. --cup-w: 필통 너비, --circle: 흰 원 지름, --pen-h: 선택한 펜 높이
+ */
+.pen-picker {
+    --cup-w: 200px;
+    --circle: 300px;
+    --pen-h: 360px;
+    display: grid;
+    justify-items: center;
+    row-gap: 24px;
+}
+
+/* 필통: 뒤(back) < 펜 < 앞(front). 펜은 필통 위로 삐져나오므로 위쪽 여백을 둔다. */
+.pen-cup {
+    position: relative;
+    width: var(--cup-w);
+    aspect-ratio: 850 / 1098;
+    margin-top: calc(var(--cup-w) * 0.9);
+    cursor: pointer;
+}
+.pen-cup-back,
+.pen-cup-front { position: absolute; top: 0; left: 0; width: 100%; height: auto; pointer-events: none; }
+.pen-cup-front { z-index: 2; }
+.cup-pens { position: absolute; inset: 0; z-index: 1; }
+/* 펜 아랫부분이 필통 앞면에 가려지도록 필통 안쪽(위에서 52%)에 펜 아래쪽을 맞춘다. */
+.cup-pen {
+    position: absolute;
+    left: var(--x, 50%);
+    bottom: 48%;
+    z-index: var(--z, 1);
+    transform: translateX(-50%) rotate(var(--r, 0deg));
+    transform-origin: 50% 100%;
+    transition: left 0.5s ease, transform 0.5s ease;
+}
+.cup-pen:focus-within,
+.cup-pen.is-lifted { z-index: 20; }
+/* 마우스·터치는 JS가 펜의 보이는 픽셀 기준으로 판정하므로(투명한 부분은 무시) 버튼 자체는 포인터를 받지 않는다. 키보드 포커스용. */
+.cup-pen-btn { display: block; pointer-events: none; transition: transform 0.25s ease; }
+.cup-pen-img { display: block; width: auto; height: calc(var(--cup-w) * 1.25); }
+.cup-pen-img.pen-img-temp { width: calc(var(--cup-w) * 0.2); }
+/* 꺼내기: 호버·터치 첫 탭(is-lifted)·포커스는 크게, 선택된 펜은 살짝 */
+.cup-pen-btn.is-selected { transform: translateY(-8%); }
+.cup-pen.is-lifted .cup-pen-btn,
+.cup-pen-btn:focus-visible { transform: translateY(-16%); }
+.cup-pen-btn:focus-visible { outline: 2px solid var(--monami-red); outline-offset: 4px; }
+
+@keyframes cup-shake {
+    0%, 100% { transform: translateX(0) rotate(0); }
+    15% { transform: translateX(-6px) rotate(-4deg); }
+    30% { transform: translateX(6px) rotate(4deg); }
+    45% { transform: translateX(-5px) rotate(-3deg); }
+    60% { transform: translateX(5px) rotate(3deg); }
+    75% { transform: translateX(-2px) rotate(-1.5deg); }
+}
+.pen-cup.is-shaking { transform-origin: 50% 100%; animation: cup-shake 0.6s ease; }
+
+.pen-empty { color: #777; font-family: 'Pretendard', sans-serif; font-size: 1.6rem; }
+.pen-empty[hidden],
+.pen-stage[hidden],
+.pen-info[hidden] { display: none; }
+
+/* 선택한 펜: 흰 원 위에 조금 기울여 얹는다. */
+.pen-stage,
+.pen-info { transition: opacity 0.16s ease; }
+.pen-stage.is-swapping,
+.pen-info.is-swapping { opacity: 0; }
+.pen-stage { display: grid; place-items: center; width: 100%; height: var(--pen-h); }
 .pen-circle,
-.pen-swiper { grid-area: 1 / 1; }
-.pen-swiper { width: 100%; }
+.pen-art { grid-area: 1 / 1; }
 .pen-circle {
-    width: 341px;
-    height: 341px;
+    width: var(--circle);
+    height: var(--circle);
     border-radius: 50%;
     background: #fff;
 }
-.pen-img-wrap { display: flex; justify-content: center; align-items: center; }
-.pen-img { display: block; width: 210px; height: auto; }
-.pen-img-temp { height: 400px; opacity: 0.6; } /* 임시: 이미지 등록 전 영역 확인용 */
+.pen-art { display: flex; justify-content: center; align-items: center; height: var(--pen-h); transform: rotate(4deg); }
+.pen-img { display: block; width: auto; height: 100%; }
+.pen-img-temp { width: calc(var(--pen-h) * 0.3); height: 100%; opacity: 0.6; } /* 임시: 이미지 등록 전 영역 확인용 */
 
-.pen-control {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-top: 40px;
+.pen-info { text-align: center; }
+.pen-name {
+    color: #333;
+    font-family: 'Escoredream', sans-serif;
+    font-size: 2rem;
+    font-weight: 500;
+    word-break: keep-all;
 }
-.pen-arrow { display: block; cursor: pointer; }
-.pen-arrow img { display: block; width: 36px; }
-.color-list { display: flex; gap: 32px; }
+.pen-category {
+    margin-top: 8px;
+    color: #777;
+    font-family: 'Pretendard', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 400;
+}
+.pen-price {
+    margin-top: 28px;
+    color: var(--monami-black);
+    font-family: 'Pretendard', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 400;
+}
+.pen-price strong { font-size: 2.6rem; font-weight: 600; }
+.pen-color { margin-top: 40px; }
+.pen-color-label { display: block; color: #999; font-family: 'Pretendard', sans-serif; font-size: 1.6rem; }
+.color-list { display: flex; justify-content: center; gap: 32px; margin-top: 16px; }
 .color-chip {
     display: block;
     width: 28px;
@@ -386,28 +466,6 @@ body { font-family: 'Pretendard'; }
     cursor: pointer;
 }
 .color-chip.active { border: 4px solid #fff; }
-
-.pen-info { margin-top: 32px; text-align: center; }
-.pen-price {
-    color: var(--monami-black);
-    font-family: 'Pretendard', sans-serif;
-    font-size: 1.8rem;
-    font-weight: 400;
-}
-.pen-price strong { font-size: 2.6rem; font-weight: 600; }
-.pen-category {
-    margin: 12px 0 4px;
-    color: #777;
-    font-family: 'Pretendard', sans-serif;
-    font-size: 1.8rem;
-    font-weight: 400;
-}
-.pen-name {
-    color: #333;
-    font-family: 'Escoredream', sans-serif;
-    font-size: 2rem;
-    font-weight: 500;
-}
 /* product end */
 
 /* journal start */

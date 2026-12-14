@@ -60,33 +60,14 @@
     .product .inner { padding: 0 4.688%; }
     .tab-list { margin: 52px -5.172% 36px; padding: 0 5.172%; }
 
-    /*
-     * 펜 슬라이드: .pen-control을 display: contents로 풀어 화살표·컬러칩을 .pen-slide 그리드에 직접 배치한다.
-     * 화살표는 펜 영역(stage) 줄에 놓여 그 높이의 세로 가운데에 온다.
-     */
-    .pen-slide {
-        display: grid;
-        grid-template-columns: 73px 1fr 73px;
-        grid-template-areas:
-            "prev stage next"
-            ".    chips ."
-            "info info  info";
-        align-items: center;
-    }
-    .pen-stage { grid-area: stage; }
-    .pen-circle { width: 518px; height: 518px; }
-    .pen-img { width: 320px; }
-    .pen-control { display: contents; }
-    #penPrev { grid-area: prev; }
-    #penNext { grid-area: next; }
-    .pen-arrow img { width: 73px; height: 73px; }
-    .color-list { grid-area: chips; justify-self: center; gap: 24px; margin: 48px 0 24px; }
-    .color-chip { width: 36px; height: 36px; }
-    .pen-info { grid-area: info; margin-top: 0; }
+    /* 펜 고르기(임시 구성): 필통 → 선택한 펜 → 정보 순으로 세로로 쌓는다. */
+    .pen-picker { --cup-w: 260px; --circle: 440px; --pen-h: 520px; row-gap: 40px; }
+    .pen-name { font-size: 3.2rem; }
+    .pen-category { font-size: 2.4rem; }
     .pen-price { font-size: 2.4rem; }
     .pen-price strong { font-size: 3.6rem; }
-    .pen-category { font-size: 2.4rem; }
-    .pen-name { font-size: 3.2rem; }
+    .color-list { gap: 24px; }
+    .color-chip { width: 36px; height: 36px; }
 
     /* journal */
     .journal { padding-top: 120px; }
@@ -204,15 +185,24 @@
     .product { padding: 180px 0; }
     /* inner padding이 없어졌으므로 좌우 음수 margin·padding도 0으로 되돌린다. */
     .tab-list { gap: 8px; margin: 52px 0 64px; padding: 0; }
-    .pen-slide { grid-template-columns: 100px 1fr 100px; }
-    .pen-circle { width: 580px; height: 580px; }
-    .pen-img { width: 360px; }
-    .pen-arrow img { width: 100px; height: 100px; }
-    .color-list { margin: 72px 0 36px; }
-    .pen-price { font-size: 2.4rem; }
-    .pen-price strong { font-size: 3.6rem; }
-    .pen-category { margin: 12px 0 4px; font-size: 2.4rem; }
-    .pen-name { font-size: 3.2rem; }
+    /* 펜 고르기: 필통(왼쪽) | 선택한 펜(가운데) | 정보(오른쪽, 오른쪽 정렬) */
+    .pen-picker {
+        --cup-w: 190px;
+        --circle: 440px;
+        --pen-h: 520px;
+        grid-template-columns: 1fr var(--circle) 1fr;
+        align-items: end;
+        row-gap: 0;
+    }
+    .pen-cup { justify-self: start; }
+    .pen-empty { grid-column: 2 / -1; align-self: center; }
+    .pen-info { align-self: start; justify-self: end; margin-top: calc(var(--pen-h) * 0.07); text-align: right; }
+    .color-list { justify-content: flex-end; gap: 32px; }
+    .color-chip { width: 28px; height: 28px; }
+    .pen-name { font-size: 2.4rem; }
+    .pen-category { font-size: 2rem; }
+    .pen-price { font-size: 2rem; }
+    .pen-price strong { font-size: 3rem; }
 
     /* brand */
     /* 줄바꿈 없이 한 줄로 두어 열 너비를 넘어 오른쪽 이미지(box1) 위에 겹치게 한다. */
@@ -434,6 +424,11 @@
     /* title(왼쪽)과 tab-list(오른쪽)를 한 줄에 두고 밑면을 맞춘다. 펜 슬라이드는 아래 줄 전체를 쓴다. */
     .product .inner { display: grid; grid-template-columns: 1fr auto; align-items: end; }
     .product .tab-list { margin: 0; }
-    .product .pen-slide { grid-column: 1 / -1; margin-top: 80px; }
+    /* 펜 고르기: 시안(1920) 크기. 탭 아래 185px에서 선택한 펜이 시작한다. */
+    .product .pen-picker { --cup-w: 240px; --circle: 580px; --pen-h: 680px; grid-column: 1 / -1; margin-top: 185px; }
+    .pen-name { font-size: 3.2rem; }
+    .pen-category { font-size: 2.4rem; }
+    .pen-price { font-size: 2.4rem; }
+    .pen-price strong { font-size: 3.6rem; }
 }
 /* 1920 end */
