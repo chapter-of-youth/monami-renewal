@@ -17,17 +17,22 @@ const PRODUCTS = [
     {
         category: 'premium',
         name: '153 아이디 만년필',
-        price: 0,
+        price: 45500,
         colors: [
-            { name: '레드', chip: '#D7323E', image: 'img/pen-153_id_fountain.png' },
+            { name: '마룬', chip: '#9F343A', image: 'img/pen-153_id_fountain-MR.png' },
+            { name: '리넨', chip: '#CAB5A2', image: 'img/pen-153_id_fountain-LN.png' },
+            { name: '네이비', chip: '#303249', image: 'img/pen-153_id_fountain-NV.png' },
         ],
     },
     {
         category: 'premium',
-        name: '153 네오 만년필',
-        price: 0,
+        name: '153 네오 만년필 EF',
+        price: 21000,
         colors: [
-            { name: '블랙', chip: '#222222', image: 'img/pen-153_neo.png' },
+            { name: '젯블랙', chip: '#231816', image: 'img/pen-153_neo.png' },
+            { name: '코랄핑크', chip: '#E2C0B5', image: 'img/pen-153_neo-CP.png' },
+            { name: '클래식 베이지', chip: '#F7E9DE', image: 'img/pen-153_neo-CB.png' },
+            { name: '앤티크 카키', chip: '#A7BEAC', image: 'img/pen-153_neo-AK.png' },
         ],
     },
     {
