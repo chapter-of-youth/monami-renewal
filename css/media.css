@@ -317,24 +317,7 @@
 
 /* 1440 (wide desktop) start */
 @media (min-width: 1440px) {
-    /* brand */
-    .brand .inner {
-        grid-template-columns: 330fr 330fr 684fr;
-        grid-template-rows: auto 330px 330px;
-        gap: 24px;
-        max-width: 1392px;
-        margin: 0 auto;
-        padding: 0;
-    }
-    .brand-text { margin-bottom: 71px; }
-    .img-box1 { height: 780px; }
-    .img-box2 { height: 480px; }
-}
-/* 1440 end */
-
-/* 1920 (large desktop) start */
-@media (min-width: 1920px) {
-    /* container */
+    /* container: 1392px. 화면이 좁으면 세로 라벨이 잘리지 않도록 좌우 40px씩 남긴다. */
     .header .inner,
     .hero-section .inner,
     .brand .inner,
@@ -343,7 +326,7 @@
     .text-banner .inner,
     .collection2 .inner,
     .footer .inner {
-        max-width: 1392px;
+        max-width: min(1392px, calc(100% - 80px));
     }
 
     /* header */
@@ -352,25 +335,33 @@
     .header .logo img { width: 200px; }
     .header .gnb-list { gap: 36px; }
 
-    /* brand: img-box1·2 높이(780·480px), 행 330px, 간격 24px은 1440 블록 값 그대로 */
+    /* brand */
     .brand { padding: 200px 0; }
+    .brand .inner {
+        grid-template-columns: 330fr 330fr 684fr;
+        grid-template-rows: auto 330px 330px;
+        gap: 24px;
+    }
+    .brand-text { margin-bottom: 71px; }
+    .img-box1 { height: 780px; }
+    .img-box2 { height: 480px; }
     .img-box3, .img-box4 { height: 330px; }
 
     /*
      * collection1: 구성품 이미지(collection1-desktop1920.png)를 섹션 배경으로 깔고, 본문 이미지 박스는 숨긴다.
      * 배경 이미지는 110%로 늘려 가운데 위(center top)에 맞춘다. 아래의 그라디언트는 이미지 밖 빈 곳을 채운다.
+     * 배경이 화면 너비에 비례하므로 높이·위치도 vw로 함께 줄인다. 1920 이상은 시안 px값으로 고정된다. (vw = 시안 px ÷ 1920)
      */
     .collection1 {
-        height: 1156px;
-        max-height: 1156px;
-        padding-top: 140px; /* collab: 섹션 위에서 140px */
+        height: min(1156px, 60.208vw);
+        padding-top: min(140px, 7.292vw); /* collab: 섹션 위에서 140px (1920 기준) */
         background:
             url('./../img/collection1-desktop1920.png') no-repeat center top / 110%,
             linear-gradient(to bottom, #C9E5E6, #CDE7E8);
     }
-    .collection1-title { margin-top: 24px; } /* collab과의 간격 */
+    .collection1-title { margin-top: min(24px, 1.25vw); } /* collab과의 간격 */
     .collection1-img-box { display: none; }
-    /* more: 섹션 바닥에서 130px, 가로 가운데 */
+    /* more: 섹션 바닥에서 8%, 가로 가운데 */
     .collection1-more {
         position: absolute;
         bottom: 8%;
@@ -378,14 +369,14 @@
         transform: translateX(-50%);
     }
     /* 왼쪽 위 장식 이미지: 크기·위치 조정용 */
-    .collection1-obj-doll { width: 480px; }
+    .collection1-obj-doll { width: min(480px, 25vw); }
     /* title 오른쪽 objects 이미지: 크기·위치 조정용 */
-    .collection1-objects { top: 78px; }
+    .collection1-objects { top: min(78px, 4.063vw); }
 
     /* collection2: desc의 글자 크기·line-height는 1024 블록 값 그대로 */
     .collection2 { max-height: 1156px; padding: 150px 0; }
-    /* 이미지 박스: 920px, inner(1392px) 가운데 정렬 → left (1392 - 920) ÷ 2 = 236px */
-    .collection2-img-box { left: 236px; width: 920px; height: 532px; background-size: 100%; }
+    /* 이미지 박스: 920px, inner 가운데 정렬 → left 50% - 920 ÷ 2 */
+    .collection2-img-box { left: calc(50% - 460px); width: 920px; height: 532px; background-size: 100%; }
     .collection2-title { font-size: 18rem; }
     /*
      * 펜: 너비 266px, 높이 266 × 795 ÷ 266 = 795px
@@ -431,4 +422,4 @@
     .pen-price { font-size: 2.4rem; }
     .pen-price strong { font-size: 3.6rem; }
 }
-/* 1920 end */
+/* 1440 end */
