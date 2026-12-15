@@ -9,8 +9,15 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&family=Ballet&family=Boldonse&family=Gaegu&display=swap">
+    <!-- Swiper: product 썸네일 슬라이드 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/media.css">
+    <script>
+        // 메인 카피 SVG가 준비되기 전에 텍스트가 먼저 보이지 않게 숨긴다. 4초 안에 준비되지 않으면 텍스트를 보여준다.
+        document.documentElement.classList.add('copy-loading');
+        setTimeout(() => document.documentElement.classList.remove('copy-loading'), 4000);
+    </script>
 </head>
 <body>
     <header class="header" id="header">
@@ -48,16 +55,19 @@
             <div class="hero-stage">
                 <div class="hero-section hero1" id="hero1">
                     <div class="inner">
-                        <h3 class="hero-title">어쩌면 삶은<br>인생이라는 종이 위에<br>써 내려가는<br>펜의 기록 같습니다.</h3>
+                        <h3 class="hero-title"><span class="hero-title-text">어쩌면 삶은<br>인생이라는 종이 위에<br>써 내려가는<br>펜의 기록 같습니다.</span></h3>
                         <span class="hero-line"></span>
                         <p class="hero-sub">그중에서도 지우고 싶지 않은 기록이 있습니다.<br>모나미는 언제나 당신의 행복한 기록과 함께 합니다.</p>
                     </div><!-- .inner -->
                 </div><!-- #hero1 -->
                 <div class="hero-section hero2" id="hero2" aria-hidden="true">
                     <div class="inner">
-                        <h3 class="hero-title">어쩌면 삶은<br>인생이라는 종이 위에<br>써 내려가는<br>펜의 기록 같습니다.</h3>
+                        <h3 class="hero-title"><span class="hero-title-text">어쩌면 삶은<br>인생이라는 종이 위에<br>써 내려가는<br>펜의 기록 같습니다.</span></h3>
                         <span class="hero-line"></span>
-                        <p class="hero-sub">그중에서도 지우고 싶지 않은 기록이 있습니다.<br>모나미는 언제나 당신의 행복한 기록과 함께 합니다.</p>
+                        <p class="hero-sub">
+                            <span class="hero-sub-line">그중에서도 지우고 싶지 않은 기록이 있습니다.</span>
+                            <span class="hero-sub-line">모나미는 언제나 당신의 행복한 기록과 함께 합니다.</span>
+                        </p>
                     </div><!-- .inner -->
                 </div><!-- #hero2 -->
                 <div class="hero-dim" id="heroDim"></div>
@@ -93,13 +103,12 @@
                 <!-- 탭·슬라이드 내용은 js/products.js 데이터로 채운다. -->
                 <ul class="tab-list" id="tabList" role="tablist"></ul><!-- #tabList -->
                 <div class="pen-picker" id="penPicker">
-                    <!-- 필통: 뒤쪽 입구 → 펜 → 앞쪽 몸통 순으로 겹쳐, 펜 아랫부분이 필통에 가려진다. -->
-                    <div class="pen-cup" id="penCup">
-                        <img class="pen-cup-back" src="img/pen-cup-back.png" alt="">
-                        <ul class="cup-pens" id="cupPens"></ul>
-                        <img class="pen-cup-front" src="img/pen-cup-front.png" alt="">
-                        <button type="button" class="blind" id="cupShake">필통을 흔들어 펜 섞기</button>
-                    </div><!-- #penCup -->
+                    <!-- 썸네일: 1024 미만은 가로, 1024부터는 왼쪽에 세로로 놓인다. -->
+                    <div class="swiper pen-thumbs" id="penThumbs">
+                        <ul class="swiper-wrapper" id="penThumbList"></ul>
+                        <button type="button" class="thumb-nav thumb-prev" id="thumbPrev"><span class="blind">이전 썸네일</span></button>
+                        <button type="button" class="thumb-nav thumb-next" id="thumbNext"><span class="blind">다음 썸네일</span></button>
+                    </div><!-- #penThumbs -->
                     <p class="pen-empty" id="penEmpty" hidden>제품 준비 중입니다.</p>
                     <div class="pen-stage" id="penStage">
                         <span class="pen-circle"></span>
@@ -110,9 +119,15 @@
                         <p class="pen-category" id="penCategory"></p>
                         <p class="pen-price"><strong id="penPrice"></strong>원</p>
                         <div class="pen-color">
-                            <span class="pen-color-label">Color</span>
+                            <span class="pen-color-label">Body Color</span>
                             <ul class="color-list" id="colorList"></ul>
                         </div>
+                        <div class="pen-ink" id="penInk">
+                            <span class="pen-color-label">Ink Color</span>
+                            <ul class="ink-list" id="inkList"></ul>
+                        </div>
+                        <img class="pen-sub" id="penSub" alt="" hidden>
+                        <a href="#none" class="pen-buy" id="penBuy">BUY NOW</a>
                     </div><!-- #penInfo -->
                 </div><!-- #penPicker -->
             </div><!-- .inner -->
@@ -198,6 +213,8 @@
         </div><!-- .inner -->
     </footer><!-- .footer -->
 
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
     <script src="js/products.js"></script>
     <script src="js/script.js"></script>
 </body>

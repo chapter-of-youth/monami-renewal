@@ -46,16 +46,21 @@ const hero3 = document.getElementById('hero3');
 const heroDim = document.getElementById('heroDim');
 const heroVideo = document.getElementById('heroVideo');
 const HERO_DIM_MAX = 0.6; // 비디오가 다 올라왔을 때 딤 투명도
+const HERO_HOLD = 0.5; // 비디오가 올라오기 전 서브 카피를 읽는 구간(화면 높이 기준). css의 .hero height와 함께 바꾼다.
+const HERO_SUB_START = 0.99; // hero2가 이만큼(0~1) 나타나면 서브 카피 시작
 
 function updateHero() {
-    // 화면 높이만큼 스크롤할 때마다 한 단계씩 진행한다.
+    // 화면 높이만큼 스크롤할 때마다 한 단계씩 진행한다. (hero2와 hero3 사이에는 HERO_HOLD만큼 멈춘다.)
     const step = hero2.offsetHeight;
     const scrolled = -hero.getBoundingClientRect().top;
     const clamp = (value) => Math.min(Math.max(value, 0), 1);
 
-    hero2.style.opacity = clamp(scrolled / step);
+    const dark = clamp(scrolled / step);
+    hero2.style.opacity = dark;
+    // 딤(90%)이 다 덮이면 서브 카피가 올라오고, 위로 되돌아가면 다시 숨는다.
+    hero2.classList.toggle('show-sub', dark >= HERO_SUB_START);
     // hero3가 올라온 정도(0~1)
-    const rise = clamp(scrolled / step - 1);
+    const rise = clamp(scrolled / step - 1 - HERO_HOLD);
     // hero3의 top이 화면 상단까지 남은 거리(px)
     const top = step * (1 - rise);
     // 너비: 0%에서 90%까지 커지고(top 200px), top 100px에서 100%가 된다.
@@ -74,26 +79,162 @@ function updateHero() {
 window.addEventListener('scroll', updateHero, { passive: true });
 window.addEventListener('resize', updateHero);
 updateHero();
+
+// 메인 카피 손글씨 애니메이션
+const COPY_SVG = 'img/main-copy-stroke.svg';
+const COPY_TOTAL = 7; // 간격을 포함한 전체 재생 시간(초)
+const COPY_DELAY = 0.3; // 시작 전 대기 시간(초)
+const COPY_LETTER_GAP = 0.04; // 글자 사이
+const COPY_WORD_GAP = 0.12; // 띄어쓰기
+const COPY_LINE_GAP = 0.2; // 줄바꿈
+// 글자별 획 수. 줄 > 단어 > 글자 순서
+const COPY_STROKES = [
+    [[3, 6, 7], [8, 3]], // 어쩌면 삶은
+    [[3, 6, 2, 3, 3], [5, 2], [4, 4]], // 인생이라는 종이 위에
+    [[6], [4, 4, 3, 3]], // 써 내려가는
+    [[8, 3], [2, 4], [6, 7, 2, 4, 1]], // 펜의 기록 같습니다.
+];
+// SVG의 획 번호(Vector N)가 필순과 다른 곳만 옮긴다. '습'의 ㅂ: 오른쪽 세로획(118)을 왼쪽 세로획(115) 다음으로
+const COPY_ORDER_FIX = { 118: 115.5 };
+
+const isHeroScrolled = () => hero.getBoundingClientRect().top < 0;
+
+// 글자가 끝나는 획 번호(몇 번째까지 그렸는지)마다 쉬는 시간을 정리한다.
+function getCopyGaps() {
+    const gaps = new Map();
+    let count = 0;
+    COPY_STROKES.forEach((line) => {
+        line.forEach((word, w) => {
+            word.forEach((strokes, i) => {
+                count += strokes;
+                const isWordEnd = i === word.length - 1;
+                const isLineEnd = isWordEnd && w === line.length - 1;
+                gaps.set(count, isLineEnd ? COPY_LINE_GAP : isWordEnd ? COPY_WORD_GAP : COPY_LETTER_GAP);
+            });
+        });
+    });
+    gaps.delete(count); // 마지막 글자 뒤에는 쉬지 않는다.
+    return { gaps, count };
+}
+
+// 원본 SVG에서 화면에 보일 글씨(fill)와 마스크용 획(stroke)을 나눈다.
+function parseCopy(text) {
+    const svg = new DOMParser().parseFromString(text, 'image/svg+xml').documentElement;
+    const paths = [...svg.querySelectorAll('path')];
+    const letters = paths.filter((path) => !path.hasAttribute('stroke'));
+    const order = (path) => {
+        const number = Number(path.id.replace('Vector ', ''));
+        return COPY_ORDER_FIX[number] || number;
+    };
+    const strokes = paths
+        .filter((path) => path.hasAttribute('stroke'))
+        .sort((a, b) => order(a) - order(b));
+
+    if (!letters.length || strokes.length !== getCopyGaps().count) throw new Error('메인 카피 SVG의 획 수가 COPY_STROKES와 다릅니다.');
+    strokes.forEach((path) => path.remove());
+    letters.forEach((path) => path.removeAttribute('id'));
+    svg.setAttribute('class', 'hero-copy');
+    svg.setAttribute('aria-hidden', 'true');
+    return { svg: document.importNode(svg, true), strokes: strokes.map((path) => document.importNode(path, true)) };
+}
+
+// 획이 그려지는 만큼만 글씨가 드러나도록 마스크를 씌우고, 순서대로 그린다.
+function writeCopy(svg, strokes) {
+    const NS = 'http://www.w3.org/2000/svg';
+    const mask = document.createElementNS(NS, 'mask');
+    const { width, height } = svg.viewBox.baseVal;
+    Object.entries({ id: 'heroCopyMask', maskUnits: 'userSpaceOnUse', x: 0, y: 0, width, height })
+        .forEach(([key, value]) => mask.setAttribute(key, value));
+    mask.append(...strokes);
+    svg.prepend(mask);
+    const letters = svg.querySelector('g');
+    letters.setAttribute('mask', 'url(#heroCopyMask)');
+
+    const lengths = strokes.map((path) => path.getTotalLength());
+    strokes.forEach((path, i) => {
+        path.removeAttribute('id');
+        gsap.set(path, {
+            attr: { fill: 'none', stroke: '#fff', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' },
+            strokeDasharray: lengths[i],
+            strokeDashoffset: lengths[i],
+            opacity: 0, // 둥근 획 끝이 시작 전에 점으로 보이지 않게 숨겨 둔다.
+        });
+    });
+
+    const { gaps } = getCopyGaps();
+    const gapTotal = [...gaps.values()].reduce((sum, gap) => sum + gap, 0);
+    const lengthTotal = lengths.reduce((sum, length) => sum + length, 0);
+    const secondsPerUnit = (COPY_TOTAL - gapTotal) / lengthTotal;
+
+    const finishOnScroll = () => { if (isHeroScrolled()) timeline.progress(1); };
+    const timeline = gsap.timeline({
+        delay: COPY_DELAY,
+        onComplete() {
+            window.removeEventListener('scroll', finishOnScroll);
+            letters.removeAttribute('mask');
+            mask.remove();
+            document.documentElement.classList.remove('copy-writing'); // 글씨를 다 쓴 뒤 아래 라인이 나온다.
+        },
+    });
+    let time = 0;
+    strokes.forEach((path, i) => {
+        const duration = lengths[i] * secondsPerUnit;
+        timeline.set(path, { opacity: 1 }, time);
+        timeline.to(path, { strokeDashoffset: 0, duration, ease: 'none' }, time);
+        time += duration + (gaps.get(i + 1) || 0);
+    });
+    document.documentElement.classList.add('copy-writing');
+    // 쓰는 도중 스크롤하면 hero2의 완성된 글씨와 겹치지 않게 바로 완성한다.
+    window.addEventListener('scroll', finishOnScroll, { passive: true });
+}
+
+async function initCopy() {
+    const root = document.documentElement;
+    try {
+        if (!window.gsap) throw new Error('GSAP을 불러오지 못했습니다.');
+        const response = await fetch(COPY_SVG);
+        if (!response.ok) throw new Error(`메인 카피 SVG 응답 오류: ${response.status}`);
+        const { svg, strokes } = parseCopy(await response.text());
+        if (!root.classList.contains('copy-loading')) return; // 늦게 도착해 이미 텍스트가 보이면 그대로 둔다.
+
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const finished = svg.cloneNode(true);
+        // 텍스트는 스크린리더용으로 남긴다.
+        document.querySelectorAll('.hero-title-text').forEach((text) => text.classList.add('blind'));
+        document.querySelector('.hero1 .hero-title').append(svg);
+        document.querySelector('.hero2 .hero-title').append(finished);
+        if (!reduceMotion && !isHeroScrolled()) writeCopy(svg, strokes);
+    } catch (error) {
+        console.warn(error);
+        root.classList.remove('copy-writing');
+    }
+    root.classList.remove('copy-loading');
+}
+
+initCopy();
 /* hero end */
 
 /* product start */
 // 데이터는 js/products.js (CATEGORIES, PRODUCTS)
 const tabList = document.getElementById('tabList');
-const penCup = document.getElementById('penCup');
-const cupPens = document.getElementById('cupPens');
+const penThumbs = document.getElementById('penThumbs');
+const penThumbList = document.getElementById('penThumbList');
 const penEmpty = document.getElementById('penEmpty');
 const penStage = document.getElementById('penStage');
 const penArt = document.getElementById('penArt');
 const penInfo = document.getElementById('penInfo');
 const colorList = document.getElementById('colorList');
+const penInk = document.getElementById('penInk');
+const inkList = document.getElementById('inkList');
+const penSub = document.getElementById('penSub');
+const penBuy = document.getElementById('penBuy');
 const penPrice = document.getElementById('penPrice');
 const penCategory = document.getElementById('penCategory');
 const penName = document.getElementById('penName');
 
 const productState = { category: Object.keys(CATEGORIES)[0], index: 0, color: 0 };
-const canHover = window.matchMedia('(hover: hover)');
 const SWAP_MS = 160; // 제품이 바뀔 때 사라졌다 나타나는 시간
-const CUP_SHAKE_TOP_IGNORE = 0.1; // 필통 클릭 시 위쪽 이 비율만큼은 흔들기로 인식하지 않는다.
+let thumbSwiper = null;
 
 const getCategoryProducts = () => PRODUCTS.filter((p) => p.category === productState.category);
 
@@ -106,43 +247,6 @@ const penImageHTML = (product, color, className) => (color.image
     ? `<img class="${className}" src="${color.image}" alt="">`
     : `<span class="${className} pen-img-temp" style="background:${color.chip}"></span>`);
 
-/*
- * 필통 배치: 펜 개수에 맞춰 왼쪽→오른쪽 부채꼴로 꽂는다.
- * x: 필통 너비 기준 가운데 위치(%), r: 기울기(deg, 펜 이미지가 원래 오른쪽으로 기울어 있어 왼쪽 값을 크게 준다)
- * shuffle이면 칸 순서를 섞고 위치·기울기·겹침 순서를 조금씩 흔든다.
- */
-function getCupLayout(count, shuffle) {
-    const slots = Array.from({ length: count }, (_, i) => i);
-    if (shuffle) {
-        for (let i = count - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [slots[i], slots[j]] = [slots[j], slots[i]];
-        }
-    }
-    const jitter = (range) => (shuffle ? (Math.random() - 0.5) * range : 0);
-    return slots.map((slot, i) => {
-        const t = count > 1 ? slot / (count - 1) : 0.5;
-        return {
-            x: 50 + 30 * t + jitter(5),
-            r: -28 + 34 * t + jitter(10),
-            z: shuffle ? 1 + Math.floor(Math.random() * count) : i + 1,
-        };
-    });
-}
-
-function applyCupLayout(shuffle) {
-    const pens = cupPens.querySelectorAll('.cup-pen');
-    getCupLayout(pens.length, shuffle).forEach((pos, i) => {
-        pens[i].style.setProperty('--x', `${pos.x}%`);
-        pens[i].style.setProperty('--r', `${pos.r}deg`);
-        pens[i].style.setProperty('--z', pos.z);
-    });
-}
-
-function clearLifted() {
-    cupPens.querySelectorAll('.is-lifted').forEach((li) => li.classList.remove('is-lifted'));
-}
-
 // 현재 제품의 이미지·정보·컬러칩을 그린다.
 function renderProduct() {
     const product = getCategoryProducts()[productState.index];
@@ -152,36 +256,48 @@ function renderProduct() {
     colorList.innerHTML = product.colors
         .map((c, i) => `<li><button type="button" class="color-chip${i === productState.color ? ' active' : ''}" data-color="${i}" style="background:${c.chip}" aria-pressed="${i === productState.color}"><span class="blind">${c.name}</span></button></li>`)
         .join('');
+    // 잉크 색상은 선택 없이 정보만 보여준다.
+    const inks = product.inks || [];
+    penInk.hidden = inks.length === 0;
+    inkList.innerHTML = inks
+        .map((ink) => `<li class="ink-item"><span class="ink-chip" style="background:${ink.chip}"></span>${ink.name}</li>`)
+        .join('');
+    penSub.hidden = !product.sub;
+    if (product.sub) {
+        penSub.src = product.sub;
+        penSub.style.objectPosition = `center ${product.subY || '50%'}`;
+        penSub.alt = `${product.name} 제품 이미지`;
+    }
+    penBuy.href = product.link || '#none';
+    if (product.link) {
+        penBuy.target = '_blank';
+        penBuy.rel = 'noopener';
+    } else {
+        penBuy.removeAttribute('target');
+        penBuy.removeAttribute('rel');
+    }
     penPrice.textContent = product.price.toLocaleString('ko-KR');
     penCategory.textContent = CATEGORIES[product.category];
     penName.textContent = product.name;
 
-    markSelectedPen(productState.index);
+    markActiveThumb(productState.index);
 }
 
-// 필통에서 선택된 펜(제품)을 표시한다. 필통에는 제품당 대표 색상 펜 하나만 있으므로 컬러가 바뀌어도 그대로다.
-function markSelectedPen(index) {
-    cupPens.querySelectorAll('.cup-pen-btn').forEach((btn) => {
-        const isSelected = Number(btn.dataset.index) === index;
-        btn.classList.toggle('is-selected', isSelected);
-        btn.setAttribute('aria-pressed', isSelected);
+// 선택된 제품의 썸네일을 표시한다. 썸네일은 대표 색상(첫 번째 컬러)이라 컬러가 바뀌어도 그대로다.
+function markActiveThumb(index) {
+    penThumbList.querySelectorAll('.pen-thumb-btn').forEach((btn) => {
+        const isActive = Number(btn.dataset.index) === index;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-pressed', isActive);
     });
 }
 
-// 제품이 바뀔 때는 오른쪽 영역이 잠깐 사라졌다가 새 내용으로 나타난다. 같은 제품의 다른 컬러는 바로 바뀐다.
+// 제품이 바뀔 때는 펜·정보 영역이 잠깐 사라졌다가 새 내용으로 나타난다.
 let swapTimer = null;
-function selectPen(index, colorIndex) {
-    if (!canHover.matches) clearLifted(); // 터치는 선택하면 내려 놓는다. 마우스는 올린 채 유지된다.
-    const isSwapping = penStage.classList.contains('is-swapping');
-    if (index === productState.index && colorIndex === productState.color && !isSwapping) return;
-
-    const sameProduct = index === productState.index && !isSwapping;
+function selectPen(index) {
+    if (index === productState.index) return;
     productState.index = index;
-    productState.color = colorIndex;
-    if (sameProduct) {
-        renderProduct();
-        return;
-    }
+    productState.color = 0;
     penStage.classList.add('is-swapping');
     penInfo.classList.add('is-swapping');
     clearTimeout(swapTimer);
@@ -190,167 +306,77 @@ function selectPen(index, colorIndex) {
         penStage.classList.remove('is-swapping');
         penInfo.classList.remove('is-swapping');
     }, SWAP_MS);
-    markSelectedPen(index); // 필통의 선택 표시는 바로 바꾼다.
+    markActiveThumb(index); // 썸네일 표시는 바로 바꾼다.
 }
 
-// 탭이 바뀔 때마다 해당 카테고리 제품으로 필통을 새로 채운다.
-function buildCup() {
+// 탭이 바뀔 때마다 해당 카테고리 제품으로 썸네일을 새로 만든다.
+function buildThumbs() {
     tabList.querySelectorAll('.tab').forEach((tab) => {
         const isActive = tab.dataset.category === productState.category;
         tab.classList.toggle('active', isActive);
         tab.setAttribute('aria-selected', isActive);
     });
 
-    const products = getCategoryProducts();
-    // 등록된 제품이 없는 탭은 빈 필통과 안내 문구만 보여준다.
-    penEmpty.hidden = products.length > 0;
-    penStage.hidden = products.length === 0;
-    penInfo.hidden = products.length === 0;
+    if (thumbSwiper) {
+        thumbSwiper.destroy(true, true);
+        thumbSwiper = null;
+    }
     clearTimeout(swapTimer);
     penStage.classList.remove('is-swapping');
     penInfo.classList.remove('is-swapping');
 
-    // 필통에는 제품마다 대표 색상(첫 번째 컬러) 펜 하나만 꽂힌다.
-    cupPens.innerHTML = products
-        .map((p, i) => `<li class="cup-pen"><button type="button" class="cup-pen-btn" data-index="${i}" aria-pressed="false" aria-label="${p.name}">${penImageHTML(p, p.colors[0], 'cup-pen-img')}</button></li>`)
+    const products = getCategoryProducts();
+    // 등록된 제품이 없는 탭은 안내 문구만 보여준다.
+    penEmpty.hidden = products.length > 0;
+    penThumbs.hidden = products.length === 0;
+    penStage.hidden = products.length === 0;
+    penInfo.hidden = products.length === 0;
+    penThumbList.innerHTML = products
+        .map((p, i) => `<li class="swiper-slide pen-thumb"><button type="button" class="pen-thumb-btn" data-index="${i}" aria-pressed="false" aria-label="${p.name}">${penImageHTML(p, p.colors[0], 'pen-thumb-img')}</button></li>`)
         .join('');
-    applyCupLayout(false);
     if (!products.length) return;
 
     const main = products.findIndex((p) => p.main);
     productState.index = main === -1 ? 0 : main;
     productState.color = 0;
     renderProduct();
+
+    thumbSwiper = new Swiper(penThumbs, {
+        slidesPerView: 'auto', // 썸네일 크기는 CSS(--thumb)로 정한다.
+        spaceBetween: 8,
+        centerInsufficientSlides: true, // 썸네일이 다 보이면 가운데에 모은다.
+        grabCursor: true,
+        initialSlide: productState.index,
+        navigation: { prevEl: '#thumbPrev', nextEl: '#thumbNext' }, // 세로 슬라이드(1024~)에서만 보인다.
+        a11y: { enabled: false }, // 썸네일 버튼의 aria 속성을 그대로 쓴다.
+        breakpoints: {
+            768: { spaceBetween: 12 },
+            1024: { direction: 'vertical', spaceBetween: 12 },
+        },
+    });
 }
 
-// 필통을 흔든다: 필통이 흔들리는 동안 펜들이 뒤섞인다.
-function shakeCup() {
-    clearLifted();
-    penCup.classList.remove('is-shaking');
-    void penCup.offsetWidth; // 애니메이션을 처음부터 다시 시작
-    penCup.classList.add('is-shaking');
-    setTimeout(() => applyCupLayout(true), 150);
-}
-penCup.addEventListener('animationend', () => penCup.classList.remove('is-shaking'));
-
-/*
- * 펜 판정: 펜 이미지는 기울어진 투명 배경이라 상자(사각형) 기준으로 판정하면 겹친 펜이 서로 가린다.
- * 마우스 위치를 각 펜의 이미지 좌표로 되돌려서(회전·이동 역변환) 투명하지 않은 픽셀이 있는 펜만 대상으로 삼는다.
- * 위에 있는 펜(z-index)부터 검사한다. (file://로 열면 캔버스를 읽을 수 없어 이미지 상자 기준으로 판정한다.)
- */
-const alphaCache = new Map();
-function getAlphaData(img) {
-    if (!img.complete || !img.naturalWidth) return null;
-    if (alphaCache.has(img.src)) return alphaCache.get(img.src);
-    let data = null;
-    try {
-        const canvas = document.createElement('canvas');
-        canvas.width = img.naturalWidth;
-        canvas.height = img.naturalHeight;
-        const ctx = canvas.getContext('2d', { willReadFrequently: true });
-        ctx.drawImage(img, 0, 0);
-        data = ctx.getImageData(0, 0, canvas.width, canvas.height);
-    } catch (err) {
-        data = null;
-    }
-    alphaCache.set(img.src, data);
-    return data;
-}
-
-// 부모 좌표의 점 p를 el의 로컬 좌표로 바꾼다. (baseLeft/Top: 부모 상자의 offset 기준점)
-function stepIn(p, el, baseLeft, baseTop) {
-    const style = getComputedStyle(el);
-    const [ox, oy] = style.transformOrigin.split(' ').map(parseFloat);
-    const x = p.x - (el.offsetLeft - baseLeft) - ox;
-    const y = p.y - (el.offsetTop - baseTop) - oy;
-    const local = new DOMMatrix(style.transform).inverse().transformPoint(new DOMPoint(x, y));
-    return { x: local.x + ox, y: local.y + oy };
-}
-
-function hitTestPen(clientX, clientY) {
-    const rect = cupPens.getBoundingClientRect();
-    const point = { x: clientX - rect.left, y: clientY - rect.top };
-    const pens = [...cupPens.querySelectorAll('.cup-pen')]
-        .map((li, i) => ({ li, i, z: Number(getComputedStyle(li).zIndex) || 0 }))
-        .sort((a, b) => b.z - a.z || b.i - a.i);
-
-    for (const { li } of pens) {
-        const btn = li.firstElementChild;
-        const art = btn.firstElementChild;
-        const inBtn = stepIn(stepIn(point, li, 0, 0), btn, 0, 0);
-        const p = stepIn(inBtn, art, btn.offsetLeft, btn.offsetTop);
-        const w = art.offsetWidth;
-        const h = art.offsetHeight;
-        if (p.x < 0 || p.y < 0 || p.x >= w || p.y >= h) continue;
-        if (art.tagName === 'IMG') {
-            const data = getAlphaData(art);
-            if (data) {
-                const ix = Math.floor((p.x * data.width) / w);
-                const iy = Math.floor((p.y * data.height) / h);
-                if (data.data[(iy * data.width + ix) * 4 + 3] < 40) continue;
-            }
-        }
-        return li;
-    }
-    return null;
-}
-
-function setLifted(li) {
-    clearLifted();
-    li.classList.add('is-lifted');
-}
-
-// 마우스: 펜 위에 올리면 꺼내지고, 다른 펜으로 옮기거나 필통을 벗어날 때까지 그대로 유지된다.
-penCup.addEventListener('pointermove', (e) => {
-    if (e.pointerType !== 'mouse' || penCup.classList.contains('is-shaking')) return;
-    const li = hitTestPen(e.clientX, e.clientY);
-    if (li && !li.classList.contains('is-lifted')) setLifted(li);
-});
-penCup.addEventListener('pointerleave', (e) => {
-    if (e.pointerType === 'mouse') clearLifted();
+// 드래그로 넘긴 경우에는 Swiper가 click을 막아 주므로 제품이 바뀌지 않는다.
+penThumbList.addEventListener('click', (e) => {
+    const btn = e.target.closest('.pen-thumb-btn');
+    if (!btn) return;
+    const index = Number(btn.dataset.index);
+    selectPen(index);
+    thumbSwiper.slideTo(Math.max(index - 1, 0)); // 앞 썸네일도 하나 보이게 해 양쪽으로 이동할 수 있게 한다.
 });
 
-penCup.addEventListener('click', (e) => {
-    if (penCup.classList.contains('is-shaking')) return;
-    // 키보드(Enter·Space)로 누른 경우는 포커스된 펜 버튼 또는 숨김 흔들기 버튼이다.
-    const isKey = e.detail === 0;
-    const keyBtn = isKey ? e.target.closest('.cup-pen-btn') : null;
-    const li = keyBtn ? keyBtn.parentElement : (isKey ? null : hitTestPen(e.clientX, e.clientY));
-    if (!li) {
-        // 필통 이미지 위쪽 10%는 비어 있는 영역이라 마우스·터치로 누른 경우 흔들지 않는다.
-        if (!isKey) {
-            const rect = penCup.getBoundingClientRect();
-            if (e.clientY - rect.top < rect.height * CUP_SHAKE_TOP_IGNORE) return;
-        }
-        shakeCup(); // 필통 몸통 또는 숨김 버튼
-        return;
-    }
-    // 터치 기기는 hover가 없으므로 첫 탭에 꺼내고, 한 번 더 누르면 선택한다.
-    if (!keyBtn && !canHover.matches && !li.classList.contains('is-lifted')) {
-        setLifted(li);
-        return;
-    }
-    selectPen(Number(li.firstElementChild.dataset.index), 0);
-});
-
-// 키보드: 방향키로 펜을 눈에 보이는 가로 순서대로 오간다.
-cupPens.addEventListener('keydown', (e) => {
-    const step = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key];
-    if (!step) return;
-    const btns = [...cupPens.querySelectorAll('.cup-pen')]
-        .sort((a, b) => parseFloat(a.style.getPropertyValue('--x')) - parseFloat(b.style.getPropertyValue('--x')))
-        .map((li) => li.firstElementChild);
-    const next = btns[btns.indexOf(document.activeElement) + step];
-    if (!next) return;
-    e.preventDefault();
-    next.focus();
+// 키보드로 이동하면 포커스된 썸네일이 보이게 넘긴다. (브라우저가 자동으로 스크롤한 값은 Swiper 위치와 어긋나므로 되돌린다.)
+penThumbList.addEventListener('focusin', (e) => {
+    if (!e.target.matches('.pen-thumb-btn:focus-visible')) return;
+    penThumbs.scrollTo(0, 0);
+    thumbSwiper.slideTo(Math.max(Number(e.target.dataset.index) - 1, 0));
 });
 
 tabList.addEventListener('click', (e) => {
     const tab = e.target.closest('.tab');
     if (!tab) return;
     productState.category = tab.dataset.category;
-    buildCup();
+    buildThumbs();
 });
 
 /*
@@ -397,5 +423,5 @@ colorList.addEventListener('click', (e) => {
     renderProduct();
 });
 
-buildCup();
+buildThumbs();
 /* product end */

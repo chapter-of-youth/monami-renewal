@@ -35,6 +35,7 @@
     /* hero */
     .hero-section .inner { padding: 0 4.688%; }
     .hero-title { font-size: 6.4rem; line-height: 120%; }
+    .hero-copy { width: 46rem; }
     .hero-line { width: 212px; margin: 24px 0; }
     .hero-sub { font-size: 2rem; line-height: 140%; }
 
@@ -60,8 +61,9 @@
     .product .inner { padding: 0 4.688%; }
     .tab-list { margin: 52px -5.172% 36px; padding: 0 5.172%; }
 
-    /* 펜 고르기(임시 구성): 필통 → 선택한 펜 → 정보 순으로 세로로 쌓는다. */
-    .pen-picker { --cup-w: 260px; --circle: 440px; --pen-h: 520px; row-gap: 40px; }
+    /* 펜 고르기: 썸네일(가로) → 선택한 펜 → 정보 순으로 세로로 쌓는다. */
+    .pen-picker { --thumb: 88px; --circle: 440px; --pen-h: 520px; row-gap: 40px; }
+    .pen-thumbs { margin: 0 -5.172%; padding: 0 5.172%; }
     .pen-name { font-size: 3.2rem; }
     .pen-category { font-size: 2.4rem; }
     .pen-price { font-size: 2.4rem; }
@@ -185,19 +187,64 @@
     .product { padding: 180px 0; }
     /* inner padding이 없어졌으므로 좌우 음수 margin·padding도 0으로 되돌린다. */
     .tab-list { gap: 8px; margin: 52px 0 64px; padding: 0; }
-    /* 펜 고르기: 필통(왼쪽) | 선택한 펜(가운데) | 정보(오른쪽, 오른쪽 정렬) */
+    /* 펜 고르기: 세로 썸네일(왼쪽) | 선택한 펜(가운데) | 정보(오른쪽, 오른쪽 정렬) */
     .pen-picker {
-        --cup-w: 190px;
+        --thumb: 76px;
         --circle: 440px;
         --pen-h: 520px;
         grid-template-columns: 1fr var(--circle) 1fr;
         align-items: end;
         row-gap: 0;
     }
-    .pen-cup { justify-self: start; }
-    .pen-empty { grid-column: 2 / -1; align-self: center; }
-    .pen-info { align-self: start; justify-self: end; margin-top: calc(var(--pen-h) * 0.07); text-align: right; }
+    /* 세로 슬라이드는 높이가 있어야 동작하므로 선택한 펜 높이에 맞춘다. */
+    .pen-thumbs { justify-self: start; width: var(--thumb); height: var(--pen-h); margin: 0; padding: 0; }
+    /*
+     * 썸네일 화살표: 슬라이드 위·아래 끝에 겹쳐 놓고, 섹션 배경색(#F7F7F7) → 투명 그라데이션을 깔아 잘 보이게 한다.
+     * 더 넘길 썸네일이 없는 쪽은 썸네일을 가리지 않게 숨긴다. (disabled·lock은 Swiper가 붙인다)
+     */
+    .thumb-nav {
+        position: absolute;
+        left: 0;
+        z-index: 2;
+        display: flex;
+        justify-content: center;
+        width: 100%;
+        height: 64px;
+        cursor: pointer;
+        transition: opacity 0.2s ease, visibility 0.2s ease;
+    }
+    .thumb-prev { top: 0; align-items: flex-start; background: linear-gradient(to bottom, #F7F7F7 35%, rgba(247, 247, 247, 0)); }
+    .thumb-next { bottom: 0; align-items: flex-end; background: linear-gradient(to top, #F7F7F7 35%, rgba(247, 247, 247, 0)); }
+    /* 화살표: 정사각형의 두 변만 남기고 45도 돌려 그린다. */
+    .thumb-nav::before {
+        content: '';
+        box-sizing: border-box;
+        width: 14px;
+        height: 14px;
+        border: solid var(--monami-black);
+        border-width: 2px 0 0 2px;
+        transform: rotate(45deg);
+    }
+    .thumb-prev::before { margin-top: 6px; }
+    .thumb-next::before { margin-bottom: 6px; transform: rotate(225deg); }
+    .thumb-nav:focus-visible { outline: 2px solid var(--monami-black); outline-offset: -2px; }
+    .thumb-nav.swiper-button-disabled { opacity: 0; visibility: hidden; }
+    .thumb-nav.swiper-button-lock { display: none; }
+    .pen-empty { grid-column: 1 / -1; }
+    /* 선택한 펜과 높이를 맞추고, 구매 링크(pen-buy)는 오른쪽 아래로 내린다. */
+    .pen-info {
+        display: flex;
+        flex-direction: column;
+        align-self: stretch;
+        justify-self: stretch;
+        margin-top: calc(var(--pen-h) * 0.07);
+        text-align: right;
+    }
+    /* 작은 이미지는 잉크 색상과 구매 링크 사이 가운데에 놓인다. (위·아래 auto가 남는 높이를 반씩 나눈다) */
+    .pen-sub { align-self: flex-end; margin: auto 0 0; }
+    .pen-buy { align-self: flex-end; margin-top: auto; }
     .color-list { justify-content: flex-end; gap: 32px; }
+    .ink-list { justify-content: flex-end; }
     .color-chip { width: 28px; height: 28px; }
     .pen-name { font-size: 2.4rem; }
     .pen-category { font-size: 2rem; }
@@ -416,7 +463,7 @@
     .product .inner { display: grid; grid-template-columns: 1fr auto; align-items: end; }
     .product .tab-list { margin: 0; }
     /* 펜 고르기: 시안(1920) 크기. 탭 아래 185px에서 선택한 펜이 시작한다. */
-    .product .pen-picker { --cup-w: 240px; --circle: 580px; --pen-h: 680px; grid-column: 1 / -1; margin-top: 185px; }
+    .product .pen-picker { --thumb: 120px; --circle: 580px; --pen-h: 680px; grid-column: 1 / -1; margin-top: 185px; }
     .pen-name { font-size: 3.2rem; }
     .pen-category { font-size: 2.4rem; }
     .pen-price { font-size: 2.4rem; }
