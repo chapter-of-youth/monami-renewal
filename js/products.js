@@ -32,26 +32,32 @@ const PRODUCTS = [
     },
     {
         category: 'premium',
-        name: '153 아이디',
-        price: 0,
+        name: '153 아이디 볼펜',
+        price: 14000,
         colors: [
-            { name: '다크 그레이', chip: '#444444', image: 'img/pen-153_id.png' },
+            { name: '스모키', chip: '#77787C', image: 'img/pen-153_id.png' },
+            { name: '텐저린', chip: '#F1592A', image: 'img/pen-153_id-T.png' },
+            { name: '오트밀', chip: '#CDBE9F', image: 'img/pen-153_id-A.png' },
+            { name: '미드나잇', chip: '#003D7C', image: 'img/pen-153_id-MN.png' },
         ],
     },
     {
         category: 'premium',
-        name: '프러스 프라임',
-        price: 0,
+        name: '프러스펜 3000 프라임',
+        price: 49000,
         colors: [
             { name: '실버', chip: '#C0C3C6', image: 'img/pen-prus_prime.png' },
+            { name: '애쉬그레이', chip: '#5D5648', image: 'img/pen-prus_prime-AG.png' },
         ],
     },
     {
         category: 'premium',
         name: '153 골드',
-        price: 0,
+        price: 49000,
         colors: [
             { name: '골드', chip: '#E3B820', image: 'img/pen-153_gold.png' },
+            { name: '실버', chip: '#B3B4B8', image: 'img/pen-153_gold-S.png' },
+            { name: '로즈골드', chip: '#F59694', image: 'img/pen-153_gold-RG.png' },
         ],
     },
     {
