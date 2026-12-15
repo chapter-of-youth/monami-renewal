@@ -353,6 +353,43 @@ tabList.addEventListener('click', (e) => {
     buildCup();
 });
 
+/*
+ * 탭 리스트 마우스 드래그: 터치는 브라우저 기본 스크롤(overflow-x: auto)을 쓰고, 마우스만 직접 스크롤한다.
+ * TAB_DRAG_MIN(px) 넘게 움직이면 드래그로 보고, 놓을 때 탭이 눌리지 않게 클릭을 막는다.
+ */
+const TAB_DRAG_MIN = 5;
+let tabDrag = null; // { startX, startLeft, moved }
+
+tabList.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    if (tabList.scrollWidth <= tabList.clientWidth) return; // 탭이 다 보이면 끌 필요가 없다.
+    tabDrag = { startX: e.clientX, startLeft: tabList.scrollLeft, moved: false };
+});
+
+// 리스트 밖으로 나가도 이어지도록 window에서 받는다.
+window.addEventListener('pointermove', (e) => {
+    if (!tabDrag || e.pointerType !== 'mouse') return;
+    const distance = e.clientX - tabDrag.startX;
+    if (!tabDrag.moved && Math.abs(distance) <= TAB_DRAG_MIN) return;
+    tabDrag.moved = true;
+    tabList.classList.add('is-dragging');
+    tabList.scrollLeft = tabDrag.startLeft - distance;
+});
+
+function endTabDrag() {
+    if (!tabDrag) return;
+    tabDrag = null;
+    // click은 pointerup 다음에 발생하므로, 클릭을 막은 뒤에 드래그 상태를 푼다.
+    setTimeout(() => tabList.classList.remove('is-dragging'), 0);
+}
+window.addEventListener('pointerup', endTabDrag);
+window.addEventListener('pointercancel', endTabDrag);
+window.addEventListener('blur', endTabDrag);
+
+tabList.addEventListener('click', (e) => {
+    if (tabList.classList.contains('is-dragging')) e.stopPropagation();
+}, true);
+
 colorList.addEventListener('click', (e) => {
     const chip = e.target.closest('.color-chip');
     if (!chip) return;

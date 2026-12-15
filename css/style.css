@@ -333,6 +333,9 @@ body { font-family: 'Pretendard'; }
 }
 .tab-list::-webkit-scrollbar { display: none; }
 .tab-list li { flex-shrink: 0; }
+/* 마우스로 끄는 중 (js/script.js에서 붙인다) */
+.tab-list.is-dragging { user-select: none; }
+.tab-list.is-dragging .tab { cursor: grabbing; }
 .tab {
     box-sizing: border-box;
     padding: 8px 24px;
