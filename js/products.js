@@ -223,4 +223,36 @@ const PRODUCTS = [
         subY: '10%',
         link: 'https://brand.naver.com/monami/products/6043560515',
     },
+
+
+
+    {
+        category: 'marker',
+        name: '컬러 트윈 브러쉬',
+        price: 1650,
+        image: 'img/product/marker/marker-color_twin.png',
+        inks: [
+            { name: '핑크', chip: '#DD588D' },
+            { name: '옐로우', chip: '#F4CF2F' },
+            { name: '페일오렌지', chip: '#F8D9AA' },
+            { name: '베이비핑크', chip: '#EDB6C0' },
+            { name: '오렌지', chip: '#E17328' },
+        ],
+        inksMore: true,
+        sub: 'img/product/marker/marker-color_twin-sub.webp',
+        subY: '50%',
+        link: 'https://brand.naver.com/monami/products/5557151753',
+    },
+
+
+
+    {
+        category: 'note',
+        name: '빨리 마르는 물풀',
+        price: 300,
+        image: 'img/product/note/note-liquid_glue.png',
+        sub: 'img/product/note/note-liquid_glue-sub.webp',
+        subY: '50%',
+        link: 'https://brand.naver.com/monami/products/5747127589',
+    },
 ];
