@@ -126,7 +126,7 @@ body { font-family: 'Pretendard'; }
     z-index: -1;
     width: 100%;
     height: 10.4rem;
-    background: url('./../img/header-back.png') no-repeat top center / 100% 100%;
+    background: url('./../img/common/header-back.png') no-repeat top center / 100% 100%;
     pointer-events: none;
 }
 .header .inner {
@@ -226,11 +226,21 @@ body { font-family: 'Pretendard'; }
     height: 100vh;
     color: #fff;
 }
-.hero1 { background: url('./../img/hero1-visual.png') no-repeat 59% center / cover; }
+/* 진입 순서: 배경 페이드인 → 메인 카피 쓰기 → 라인 늘어남 (js/script.js의 initCopy에서 진행) */
+.hero1 { background: #000; isolation: isolate; }
+.hero1::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: url('./../img/hero/hero1-visual.png') no-repeat 59% center / cover;
+    transition: opacity 1.2s ease-out; /* js/script.js의 HERO_BG_FADE와 함께 바꾼다. */
+}
+.copy-loading .hero1::before { opacity: 0; }
 .hero2 {
     background:
         linear-gradient(rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.9)),
-        url('./../img/hero1-visual.png') no-repeat 59% center / cover;
+        url('./../img/hero/hero1-visual.png') no-repeat 59% center / cover;
     opacity: 0;
 }
 .hero-section .inner { padding: 0 6.154%; }
@@ -252,11 +262,12 @@ body { font-family: 'Pretendard'; }
     margin: 16px 0;
     background: #eee;
 }
-/* 메인 카피를 다 쓴 뒤 왼쪽부터 그려진다. (copy-writing: 글씨를 쓰는 중) */
-.hero1 .hero-line { transform-origin: left; transition: transform 0.6s ease-out; }
+/* 메인 카피를 다 쓴 뒤 width가 0에서 늘어난다. (copy-writing: 배경 페이드인부터 글씨를 다 쓸 때까지) */
+.hero1 .hero-line { transition: width 0.8s ease-out; }
 .copy-loading .hero1 .hero-line,
-.copy-writing .hero1 .hero-line { transform: scaleX(0); }
+.copy-writing .hero1 .hero-line { width: 0; }
 @media (prefers-reduced-motion: reduce) {
+    .hero1::before,
     .hero1 .hero-line { transition: none; }
 }
 .hero-sub {
@@ -332,10 +343,10 @@ body { font-family: 'Pretendard'; }
     line-height: 140%;
     word-break: keep-all;
 }
-.img-box { background: url(./../img/brand-img1.png) no-repeat center/cover; } /* 임시: 영역 확인용 */
+.img-box { background: url(./../img/brand/brand-img1.png) no-repeat center/cover; } /* 임시: 영역 확인용 */
 .img-box1 { grid-area: box1; }
-.img-box2 { grid-area: box2; background-image: url(./../img/brand-img2.png); background-position: center 85%; }
-.img-box3 { grid-area: box3; background-image: url(./../img/brand-img3.png); }
+.img-box2 { grid-area: box2; background-image: url(./../img/brand/brand-img2.png); background-position: center 85%; }
+.img-box3 { grid-area: box3; background-image: url(./../img/brand/brand-img3.png); }
 .img-box4 { grid-area: box4; display: none; }
 /* brand end */
 
@@ -577,7 +588,7 @@ body { font-family: 'Pretendard'; }
 .journal-img-box1 {
     height: 240px;
     margin-top: -40px;
-    background: url('./../img/journal-main-img.png') no-repeat center / cover;
+    background: url('./../img/journal/journal-main-img.png') no-repeat center / cover;
 }
 
 .journal-text { margin-top: 24px; text-align: right; }
@@ -617,7 +628,7 @@ body { font-family: 'Pretendard'; }
     width: 55.848%;
     aspect-ratio: 191 / 197;
     margin: 70px 0 0 -7.018%;
-    background: url('./../img/journal-sub-img.png') no-repeat center / cover;
+    background: url('./../img/journal/journal-sub-img.png') no-repeat center / cover;
 }
 /* journal end */
 
@@ -719,7 +730,7 @@ body { font-family: 'Pretendard'; }
     left: 0;
     width: 100%;
     height: 210px;
-    background: url('./../img/collection2-main-img.png') no-repeat center / cover;
+    background: url('./../img/collection/collection2-main-img.png') no-repeat center / cover;
 }
 .collection2-title {
     position: absolute;

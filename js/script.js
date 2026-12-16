@@ -81,9 +81,12 @@ window.addEventListener('resize', updateHero);
 updateHero();
 
 // 메인 카피 손글씨 애니메이션
-const COPY_SVG = 'img/main-copy-stroke.svg';
+const COPY_SVG = 'img/hero/main-copy-stroke.svg';
+const HERO_BG = 'img/hero/hero1-visual.png';
+const HERO_BG_WAIT = 3000; // 배경 이미지를 기다리는 최대 시간(ms). index.html의 4초보다 짧아야 한다.
+const HERO_BG_FADE = 1.2; // 배경 페이드인 시간(초). css의 .hero1::before transition과 함께 바꾼다.
 const COPY_TOTAL = 7; // 간격을 포함한 전체 재생 시간(초)
-const COPY_DELAY = 0.3; // 시작 전 대기 시간(초)
+const COPY_DELAY = 0.3; // 배경 페이드인이 끝난 뒤 쓰기 시작할 때까지 대기 시간(초)
 const COPY_LETTER_GAP = 0.04; // 글자 사이
 const COPY_WORD_GAP = 0.12; // 띄어쓰기
 const COPY_LINE_GAP = 0.2; // 줄바꿈
@@ -168,7 +171,7 @@ function writeCopy(svg, strokes) {
 
     const finishOnScroll = () => { if (isHeroScrolled()) timeline.progress(1); };
     const timeline = gsap.timeline({
-        delay: COPY_DELAY,
+        delay: HERO_BG_FADE + COPY_DELAY,
         onComplete() {
             window.removeEventListener('scroll', finishOnScroll);
             letters.removeAttribute('mask');
@@ -188,13 +191,25 @@ function writeCopy(svg, strokes) {
     window.addEventListener('scroll', finishOnScroll, { passive: true });
 }
 
+// 배경 이미지가 준비된 뒤 페이드인하도록 기다린다. 늦거나 실패해도 HERO_BG_WAIT 안에 넘어간다.
+function waitHeroBg() {
+    const image = new Image();
+    image.src = HERO_BG;
+    return Promise.race([
+        image.decode().catch(() => {}),
+        new Promise((resolve) => setTimeout(resolve, HERO_BG_WAIT)),
+    ]);
+}
+
 async function initCopy() {
     const root = document.documentElement;
+    const bgReady = waitHeroBg();
     try {
         if (!window.gsap) throw new Error('GSAP을 불러오지 못했습니다.');
         const response = await fetch(COPY_SVG);
         if (!response.ok) throw new Error(`메인 카피 SVG 응답 오류: ${response.status}`);
         const { svg, strokes } = parseCopy(await response.text());
+        await bgReady;
         if (!root.classList.contains('copy-loading')) return; // 늦게 도착해 이미 텍스트가 보이면 그대로 둔다.
 
         const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -208,7 +223,7 @@ async function initCopy() {
         console.warn(error);
         root.classList.remove('copy-writing');
     }
-    root.classList.remove('copy-loading');
+    root.classList.remove('copy-loading'); // 배경 페이드인이 시작된다.
 }
 
 initCopy();
@@ -223,6 +238,7 @@ const penEmpty = document.getElementById('penEmpty');
 const penStage = document.getElementById('penStage');
 const penArt = document.getElementById('penArt');
 const penInfo = document.getElementById('penInfo');
+const penColor = document.getElementById('penColor');
 const colorList = document.getElementById('colorList');
 const penInk = document.getElementById('penInk');
 const inkList = document.getElementById('inkList');
@@ -242,6 +258,9 @@ tabList.innerHTML = Object.entries(CATEGORIES)
     .map(([key, label]) => `<li role="presentation"><button type="button" class="tab" role="tab" data-category="${key}">${label}</button></li>`)
     .join('');
 
+// colors가 없는 제품은 image 하나만 쓴다.
+const getColors = (product) => (product.colors?.length ? product.colors : [{ image: product.image, chip: '#ccc' }]);
+
 // 이미지가 없으면 칩 색상으로 임시 영역을 보여준다.
 const penImageHTML = (product, color, className) => (color.image
     ? `<img class="${className}" src="${color.image}" alt="">`
@@ -250,10 +269,12 @@ const penImageHTML = (product, color, className) => (color.image
 // 현재 제품의 이미지·정보·컬러칩을 그린다.
 function renderProduct() {
     const product = getCategoryProducts()[productState.index];
-    const color = product.colors[productState.color];
+    const color = getColors(product)[productState.color];
 
     penArt.innerHTML = penImageHTML(product, color, 'pen-img');
-    colorList.innerHTML = product.colors
+    const colors = product.colors || [];
+    penColor.hidden = colors.length === 0;
+    colorList.innerHTML = colors
         .map((c, i) => `<li><button type="button" class="color-chip${i === productState.color ? ' active' : ''}" data-color="${i}" style="background:${c.chip}" aria-pressed="${i === productState.color}"><span class="blind">${c.name}</span></button></li>`)
         .join('');
     // 잉크 색상은 선택 없이 정보만 보여준다.
@@ -332,7 +353,7 @@ function buildThumbs() {
     penStage.hidden = products.length === 0;
     penInfo.hidden = products.length === 0;
     penThumbList.innerHTML = products
-        .map((p, i) => `<li class="swiper-slide pen-thumb"><button type="button" class="pen-thumb-btn" data-index="${i}" aria-pressed="false" aria-label="${p.name}">${penImageHTML(p, p.colors[0], 'pen-thumb-img')}</button></li>`)
+        .map((p, i) => `<li class="swiper-slide pen-thumb"><button type="button" class="pen-thumb-btn" data-index="${i}" aria-pressed="false" aria-label="${p.name}">${penImageHTML(p, getColors(p)[0], 'pen-thumb-img')}</button></li>`)
         .join('');
     if (!products.length) return;
 

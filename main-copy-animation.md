@@ -1,7 +1,7 @@
 인트로 섹션의 메인 카피에 GSAP을 활용한 손글씨 애니메이션을 구현해줘.
 
 ## 사용 파일
-- img/main-copy-stroke.svg
+- img/hero/main-copy-stroke.svg
 
 ## SVG 구조
 - main-copy-org(이하 original 그룹)는 실제 화면에 표시할 원본 글씨이며,
