@@ -249,6 +249,7 @@ const penCategory = document.getElementById('penCategory');
 const penName = document.getElementById('penName');
 
 const productState = { category: Object.keys(CATEGORIES)[0], index: 0, color: 0 };
+const COLOR_MAX = 5; // 바디·잉크 컬러를 보여줄 최대 개수. 넘으면 뒤에 ···를 붙인다.
 const SWAP_MS = 160; // 제품이 바뀔 때 사라졌다 나타나는 시간
 let thumbSwiper = null;
 
@@ -260,6 +261,11 @@ tabList.innerHTML = Object.entries(CATEGORIES)
 
 // colors가 없는 제품은 image 하나만 쓴다.
 const getColors = (product) => (product.colors?.length ? product.colors : [{ image: product.image, chip: '#ccc' }]);
+
+// 색상이 더 있다는 표시(누를 수 없음). COLOR_MAX를 넘거나 products.js에 more 값이 true일 때 붙인다.
+const moreHTML = (list, more) => (list.length > COLOR_MAX || (more && list.length)
+    ? '<li class="color-more"><span aria-hidden="true">···</span><span class="blind">외 다른 색상 있음</span></li>'
+    : '');
 
 // 이미지가 없으면 칩 색상으로 임시 영역을 보여준다.
 const penImageHTML = (product, color, className) => (color.image
@@ -275,14 +281,16 @@ function renderProduct() {
     const colors = product.colors || [];
     penColor.hidden = colors.length === 0;
     colorList.innerHTML = colors
+        .slice(0, COLOR_MAX)
         .map((c, i) => `<li><button type="button" class="color-chip${i === productState.color ? ' active' : ''}" data-color="${i}" style="background:${c.chip}" aria-pressed="${i === productState.color}"><span class="blind">${c.name}</span></button></li>`)
-        .join('');
+        .join('') + moreHTML(colors, product.colorsMore);
     // 잉크 색상은 선택 없이 정보만 보여준다.
     const inks = product.inks || [];
     penInk.hidden = inks.length === 0;
     inkList.innerHTML = inks
+        .slice(0, COLOR_MAX)
         .map((ink) => `<li class="ink-item"><span class="ink-chip" style="background:${ink.chip}"></span>${ink.name}</li>`)
-        .join('');
+        .join('') + moreHTML(inks, product.inksMore);
     penSub.hidden = !product.sub;
     if (product.sub) {
         penSub.src = product.sub;

@@ -7,6 +7,8 @@
  *   colors[].image : 해당 색상의 펜 이미지 경로 (비워두면 칩 색상으로 임시 영역 표시)
  *   image          : 바디 컬러가 없는 제품의 이미지 경로. colors를 빼고 이것만 쓰면 Body Color 항목이 숨겨진다.
  *   inks[]         : 잉크 색상 (name: 이름, chip: 칩 색상). 잉크가 없는 제품은 빼면 항목이 숨겨진다.
+ *   colorsMore, inksMore : 색상은 5개까지만 보이고, 6개 이상 적으면 뒤에 ···가 붙는다.
+ *                    5개까지만 적고 true로 두어도 ···가 붙는다. (나머지 색상은 적지 않아도 된다)
  *   sub            : 잉크 색상과 BUY NOW 사이에 보여줄 작은 이미지 경로 (없으면 숨겨진다)
  *   subY           : 작은 이미지에서 보여줄 세로 위치 (0%: 맨 위 ~ 100%: 맨 아래, 없으면 50%)
  *   link           : BUY NOW를 누르면 새 창으로 열리는 구매 페이지 주소 (없으면 이동하지 않는다)
@@ -145,14 +147,8 @@ const PRODUCTS = [
             { name: '파스텔 보라', chip: '#BFB9DD' },
             { name: '파스텔 파랑', chip: '#B6C4DF' },
             { name: '파스텔 하늘색', chip: '#A6DBFA' },
-            { name: '파스텔 초록', chip: '#ADD398' },
-            { name: '파스텔 연두', chip: '#E6E882' },
-            { name: '파스텔 노랑', chip: '#FFF153' },
-            { name: '파스텔 주황', chip: '#FACC81' },
-            { name: '파스텔 살구', chip: '#F8CEB5' },
-            { name: '파스텔 복숭아', chip: '#F9C2C6' },
-            { name: '파스텔 분홍', chip: '#F6B4D0' },
         ],
+        inksMore: true,
         sub: 'img/product/pen/pen-super_pastel-sub.webp',
         subY: '50%',
         link: 'https://brand.naver.com/monami/products/6452935073',
@@ -168,10 +164,63 @@ const PRODUCTS = [
             { name: 'Storm Grey', chip: '#9E9E9E' },
             { name: 'Iron Grey', chip: '#838182' },
             { name: 'Steel Grey', chip: '#656567' },
-            { name: 'Grey Black', chip: '#3A3A3C' },
         ],
+        inksMore: true,
         sub: 'img/product/pen/pen-prus_pigment-sub.webp',
         subY: '50%',
         link: 'https://brand.naver.com/monami/products/5738249901',
+    },
+    {
+        category: 'pen',
+        name: 'FX ZETA C3',
+        price: 2400,
+        colors: [
+            { name: '베이비 핑크', chip: '#E5B7C1', image: 'img/product/pen/pen-fx_zeta-BP.png' },
+            { name: '레몬 옐로우', chip: '#EFE785', image: 'img/product/pen/pen-fx_zeta-LY.png' },
+            { name: '스카이 블루', chip: '#B5CBE3', image: 'img/product/pen/pen-fx_zeta-SB.png' },
+            { name: '카키 브라운', chip: '#503B1C', image: 'img/product/pen/pen-fx_zeta-KB.png' },
+            { name: '딥 그린', chip: '#016259', image: 'img/product/pen/pen-fx_zeta-DG.png' },
+        ],
+        inks: [
+            { name: 'Black', chip: '#1D1D1B' },
+            { name: 'Red', chip: '#C60C31' },
+            { name: 'Blue', chip: '#0038A5' },
+        ],
+        sub: 'img/product/pen/pen-fx_zeta-sub.webp',
+        subY: '50%',
+        link: 'https://brand.naver.com/monami/products/6117401276',
+    },
+    {
+        category: 'pen',
+        name: '제니스 7',
+        price: 3500,
+        colors: [
+            { name: 'SUNSET RED', chip: '#BF5A62', image: 'img/product/pen/pen-zenith-SR.png' },
+            { name: 'MOSS GREEN', chip: '#42797C', image: 'img/product/pen/pen-zenith-MG.png' },
+            { name: 'MIST BLUE', chip: '#1676A9', image: 'img/product/pen/pen-zenith-MB.png' },
+            { name: 'HONEY YELLOW', chip: '#F4EDBF', image: 'img/product/pen/pen-zenith-HY.png' },
+            { name: 'FLORA PURPLE', chip: '#B8B8DE', image: 'img/product/pen/pen-zenith-FP.png' },
+        ],
+        inks: [
+            { name: 'Black', chip: '#000' },
+        ],
+        sub: 'img/product/pen/pen-zenith-sub.webp',
+        subY: '50%',
+        link: 'https://brand.naver.com/monami/products/5931265245',
+    },
+    {
+        category: 'pen',
+        name: '클리키 샤프',
+        price: 1400,
+        colors: [
+            { name: 'BUTTER', chip: '#F3C476', image: 'img/product/pen/pen-clicky-B.png' },
+            { name: 'SUGAR', chip: '#fff', image: 'img/product/pen/pen-clicky-S.png' },
+            { name: 'SODA', chip: '#B6BBD1', image: 'img/product/pen/pen-clicky-SD.png' },
+            { name: 'HERB', chip: '#679C88', image: 'img/product/pen/pen-clicky-H.png' },
+            { name: 'CHERRY', chip: '#DA7271', image: 'img/product/pen/pen-clicky-C.png' },
+        ],
+        sub: 'img/product/pen/pen-clicky-sub.webp',
+        subY: '10%',
+        link: 'https://brand.naver.com/monami/products/6043560515',
     },
 ];

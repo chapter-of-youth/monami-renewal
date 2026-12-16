@@ -489,6 +489,15 @@ body { font-family: 'Pretendard'; }
 .pen-color { margin-top: 40px; }
 .pen-color-label { display: block; color: #999; font-family: 'Pretendard', sans-serif; font-size: 1.6rem; }
 .color-list { display: flex; justify-content: center; gap: 32px; margin-top: 16px; }
+/* 색상이 더 있다는 표시(···) */
+.color-more {
+    display: flex;
+    align-items: center;
+    color: #999;
+    font-family: 'Pretendard', sans-serif;
+    font-size: 1.6rem;
+    letter-spacing: 2px;
+}
 /* 선택되지 않은 칩은 75%로 줄이고, 선택된 칩은 원래 크기에 바깥 테두리를 두른다. */
 .color-chip {
     display: block;
