@@ -243,6 +243,23 @@ const PRODUCTS = [
         subY: '50%',
         link: 'https://brand.naver.com/monami/products/5557151753',
     },
+    {
+        category: 'marker',
+        name: '붓펜 12색 세트',
+        price: 16800,
+        image: 'img/product/marker/marker-brush_pen.png',
+        inks: [
+            { name: 'DEEP OLIVE', chip: '#4D8043' },
+            { name: 'DEEP YELLOW', chip: '#FFE742' },
+            { name: 'VERMILION', chip: '#EE4725' },
+            { name: 'SUNSET NUDE', chip: '#FFD5A3' },
+            { name: 'NEUTRAL GREY', chip: '#6F696B' },
+        ],
+        inksMore: true,
+        sub: 'img/product/marker/marker-brush_pen-sub.webp',
+        subY: '50%',
+        link: 'https://brand.naver.com/monami/products/5506470570',
+    },
 
 
 
