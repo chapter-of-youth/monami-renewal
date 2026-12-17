@@ -85,11 +85,11 @@ const COPY_SVG = 'img/hero/main-copy-stroke.svg';
 const HERO_BG = 'img/hero/hero1-visual.png';
 const HERO_BG_WAIT = 3000; // 배경 이미지를 기다리는 최대 시간(ms). index.html의 4초보다 짧아야 한다.
 const HERO_BG_FADE = 1.2; // 배경 페이드인 시간(초). css의 .hero1::before transition과 함께 바꾼다.
-const COPY_TOTAL = 7; // 간격을 포함한 전체 재생 시간(초)
+const COPY_TOTAL = 4.5; // 간격을 포함한 전체 재생 시간(초)
 const COPY_DELAY = 0.3; // 배경 페이드인이 끝난 뒤 쓰기 시작할 때까지 대기 시간(초)
-const COPY_LETTER_GAP = 0.04; // 글자 사이
-const COPY_WORD_GAP = 0.12; // 띄어쓰기
-const COPY_LINE_GAP = 0.2; // 줄바꿈
+const COPY_LETTER_GAP = 0.025; // 글자 사이
+const COPY_WORD_GAP = 0.08; // 띄어쓰기
+const COPY_LINE_GAP = 0.13; // 줄바꿈
 // 글자별 획 수. 줄 > 단어 > 글자 순서
 const COPY_STROKES = [
     [[3, 6, 7], [8, 3]], // 어쩌면 삶은
@@ -453,4 +453,31 @@ colorList.addEventListener('click', (e) => {
 });
 
 buildThumbs();
+
+/*
+ * 제품 이미지 미리 불러오기: 썸네일·컬러칩을 눌렀을 때 이미지를 기다리지 않게 한다.
+ * 첫 화면이 느려지지 않도록 페이지 로딩이 끝난 뒤, 보고 있는 탭의 제품부터 PRELOAD_COUNT개씩 불러온다.
+ */
+const PRELOAD_COUNT = 4;
+const preloadedImages = []; // 불러온 이미지가 메모리에서 지워지지 않게 담아 둔다.
+
+function preloadProducts() {
+    const current = getCategoryProducts();
+    const others = PRODUCTS.filter((p) => !current.includes(p));
+    const getImages = (p) => [getColors(p)[0].image, p.sub, ...getColors(p).slice(1, COLOR_MAX).map((c) => c.image)];
+    const queue = [...new Set([...current, ...others].flatMap(getImages).filter(Boolean))];
+
+    const loadNext = () => {
+        if (!queue.length) return;
+        const image = new Image();
+        image.onload = loadNext;
+        image.onerror = loadNext; // 실패한 이미지는 건너뛴다.
+        image.src = queue.shift();
+        preloadedImages.push(image);
+    };
+    for (let i = 0; i < PRELOAD_COUNT; i += 1) loadNext();
+}
+
+if (document.readyState === 'complete') preloadProducts();
+else window.addEventListener('load', preloadProducts, { once: true });
 /* product end */

@@ -260,6 +260,21 @@ const PRODUCTS = [
         subY: '50%',
         link: 'https://brand.naver.com/monami/products/5506470570',
     },
+    {
+        category: 'marker',
+        name: '데코마카 460',
+        price: 8400,
+        image: 'img/product/marker/marker-decor_marker.png',
+        inks: [
+            { name: 'Yellow', chip: '#FFD101' },
+            { name: 'Golden Yellow', chip: '#EFAB00' },
+            { name: 'Orange', chip: '#FF7900' },
+            { name: 'Red', chip: '#C60C31' },
+            { name: 'Coral', chip: '#FA6480' },
+        ],
+        inksMore: true,
+        link: 'https://brand.naver.com/monami/products/5811962995',
+    },
 
 
 
