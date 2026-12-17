@@ -637,7 +637,7 @@ body { font-family: 'Pretendard'; }
     width: 55.848%;
     aspect-ratio: 191 / 197;
     margin: 70px 0 0 -7.018%;
-    background: url('./../img/journal/journal-sub-img.png') no-repeat center / cover;
+    background: url('./../img/journal/journal-sub-img.webp') no-repeat center right / cover;
 }
 /* journal end */
 
