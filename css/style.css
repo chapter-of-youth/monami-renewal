@@ -194,7 +194,20 @@ body { font-family: 'Pretendard'; }
 .header .menu-icon span:nth-child(2) { top: 11px; }
 .header .menu-icon span:nth-child(3) { top: 17px; }
 
+/* 메뉴 뒤 딤: 화면 전체를 덮고 메뉴(.gnb)보다 아래에 깔린다. 누르면 메뉴가 닫힌다(js/script.js). */
+.header::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background: rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s, visibility 0.3s;
+}
+
 /* menu open */
+.header.open::after { opacity: 1; visibility: visible; }
 .header.open .gnb { opacity: 1; visibility: visible; }
 .header.open .logo .logo-white { display: none; }
 .header.open .logo .logo-black { display: block; }
@@ -681,13 +694,13 @@ body { font-family: 'Pretendard'; }
     position: relative;
     isolation: isolate; /* 인형 이미지를 배경 위, 글자 아래에 두기 위한 쌓임 맥락 */
     padding: 145px 0 80px;
-    background: linear-gradient(to bottom, #C8E7E3, #D1E6E2);
+    background: #fff;
     text-align: center;
 }
-/* 장식 이미지: 섹션 왼쪽 위 모서리에 붙인다. */
+/* 장식 이미지: 섹션 왼쪽 아래 모서리에 붙인다. */
 .collection1-obj-doll {
     position: absolute;
-    top: 0;
+    bottom: 0;
     left: 0;
     z-index: -1;
     width: 254px;
@@ -708,8 +721,39 @@ body { font-family: 'Pretendard'; }
 }
 /* 데스크탑(1024~)에서만 title 오른쪽에 노출 */
 .collection1-objects { display: none; }
-.collection1-img-box { margin: 16px 0 76px; }
-.collection1-img-box img { display: block; width: 100%; height: auto; }
+/* 구성품 이미지: 가로 가운데 정렬 */
+/* z-index 0: 쌓임 맥락을 만들어 원(::before)을 kit 이미지 바로 뒤에 둔다. */
+.collection1-img-box { position: relative; z-index: 0; margin: 16px 0 76px; padding: 0 6.154%; }
+/*
+ * kit 뒤 원(::before, #EDF6F6)과 그 뒤 하프톤 점 그림자(::after)
+ * 너비는 inner(이미지 박스 여백 안쪽)만큼, 높이는 1920 기준 580px. 세로 가운데 정렬
+ */
+.collection1-img-box::before,
+.collection1-img-box::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: 6.154%;
+    left: 6.154%;
+    z-index: -1;
+    height: min(580px, 46vw);
+    border-radius: 50%;
+    background: #EDF6F6;
+    transform: translateY(-50%);
+}
+/* 점 그림자: 원과 같은 모양을 오른쪽·아래로 밀고, 점 무늬를 반복해 깐다. (점 색·크기·간격은 여기서 조정) */
+.collection1-img-box::after {
+    z-index: -2;
+    background: radial-gradient(circle, #FAE2D8 1.6px, transparent 2px) 0 0 / 8px 8px;
+    translate: 24px 24px;
+}
+.collection1-img-box img {
+    display: block;
+    width: 100%;
+    max-width: 1251px;
+    height: auto;
+    margin: 0 auto;
+}
 .collection1-more {
     color: #555;
     font-family: 'Pretendard', sans-serif;

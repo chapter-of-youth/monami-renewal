@@ -15,6 +15,7 @@
     .header .inner { align-items: center; padding: 0 4.688%; }
     .header .logo img { width: 120px; }
     .header .menu-icon { display: none; }
+    .header::after { display: none; } /* 메뉴 딤은 모바일 전용 */
     .header .gnb {
         position: static;
         display: block;
@@ -100,6 +101,9 @@
     .collection1-obj-doll { width: 304px; }
     .collection1-collab { font-size: 2.4rem; }
     .collection1-title { font-size: 7.2rem; }
+    .collection1-img-box { padding: 0 4.688%; } /* 768~1439: 양쪽 여백 % */
+    .collection1-img-box::before,
+    .collection1-img-box::after { right: 4.688%; left: 4.688%; }
     .collection1-more { font-size: 2rem; }
 
     /* collection2 */
@@ -322,7 +326,7 @@
     }
 
     /* collection1 */
-    .collection1 { padding-top: 190px; background: linear-gradient(to bottom, #C9E5E6, #CDE7E8); }
+    .collection1 { padding-top: 190px; }
     .collection1-collab { font-size: 2.4rem; }
     /* 쌓임 순서: 메인 이미지(auto) < objects(1) < title(2) */
     .collection1-title { position: relative; z-index: 2; margin-top: 8px; font-size: 7.2rem; }
@@ -395,19 +399,32 @@
     .img-box3, .img-box4 { height: 330px; }
 
     /*
-     * collection1: 구성품 이미지(collection1-desktop1920.png)를 섹션 배경으로 깔고, 본문 이미지 박스는 숨긴다.
-     * 배경 이미지는 110%로 늘려 가운데 위(center top)에 맞춘다. 아래의 그라디언트는 이미지 밖 빈 곳을 채운다.
-     * 배경이 화면 너비에 비례하므로 높이·위치도 vw로 함께 줄인다. 1920 이상은 시안 px값으로 고정된다. (vw = 시안 px ÷ 1920)
+     * collection1: 구성품 이미지(kkotka-all-kit.png)를 섹션의 가로·세로 가운데에 둔다.
+     * 섹션 높이가 화면 너비에 비례하므로 높이·위치도 vw로 함께 줄인다. 1920 이상은 시안 px값으로 고정된다. (vw = 시안 px ÷ 1920)
      */
     .collection1 {
         height: min(1156px, 60.208vw);
         padding-top: min(140px, 7.292vw); /* collab: 섹션 위에서 140px (1920 기준) */
-        background:
-            url('./../img/collection/collection1-desktop1920.png') no-repeat center top / 110%,
-            linear-gradient(to bottom, #C9E5E6, #CDE7E8);
     }
     .collection1-title { margin-top: min(24px, 1.25vw); } /* collab과의 간격 */
-    .collection1-img-box { display: none; }
+    .collection1-img-box {
+        position: absolute;
+        top: 55%; /* 정중앙(50%)보다 조금 아래 */
+        left: 50%;
+        width: min(1251px, 65.156vw); /* 1920 기준 원본 너비 1251px */
+        max-width: none;
+        margin: 0;
+        padding: 0;
+        transform: translate(-50%, -50%);
+    }
+    /* 원: 이미지 박스보다 넓은 inner 너비(1392px)에 맞춰 가로 가운데 */
+    .collection1-img-box::before,
+    .collection1-img-box::after {
+        right: auto;
+        left: 50%;
+        width: min(1392px, calc(100vw - 80px));
+        transform: translate(-50%, -50%);
+    }
     /* more: 섹션 바닥에서 8%, 가로 가운데 */
     .collection1-more {
         position: absolute;
@@ -415,7 +432,7 @@
         left: 50%;
         transform: translateX(-50%);
     }
-    /* 왼쪽 위 장식 이미지: 크기·위치 조정용 */
+    /* 왼쪽 아래 장식 이미지: 크기·위치 조정용 */
     .collection1-obj-doll { width: min(480px, 25vw); }
     /* title 오른쪽 objects 이미지: 크기·위치 조정용 */
     .collection1-objects { top: min(78px, 4.063vw); }

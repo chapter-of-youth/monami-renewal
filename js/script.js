@@ -21,6 +21,11 @@ gnb.addEventListener('click', (e) => {
     if (e.target.closest('a')) setMenu(false);
 });
 
+// 딤(.header::after)을 누르면 클릭 대상이 header 자신이 되므로, 그때 메뉴를 닫는다.
+header.addEventListener('click', (e) => {
+    if (e.target === header && header.classList.contains('open')) setMenu(false);
+});
+
 // 태블릿 이상은 메뉴가 항상 노출되므로, 모바일에서 열어둔 채 화면을 넓히면 닫아준다.
 const tabletUp = window.matchMedia('(min-width: 768px)');
 tabletUp.addEventListener('change', (e) => {
