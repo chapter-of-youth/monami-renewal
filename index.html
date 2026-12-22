@@ -114,20 +114,25 @@
                         <span class="pen-circle"></span>
                         <div class="pen-art" id="penArt"></div>
                     </div><!-- #penStage -->
+                    <!-- 1024 미만: 이름·카테고리·가격(왼쪽) | 색상·sub 이미지·구매(오른쪽). 1024부터는 두 묶음을 풀어 한 줄로 쌓는다. -->
                     <div class="pen-info" id="penInfo">
-                        <h4 class="pen-name" id="penName"></h4>
-                        <p class="pen-category" id="penCategory"></p>
-                        <p class="pen-price"><strong id="penPrice"></strong>원</p>
-                        <div class="pen-color" id="penColor">
-                            <span class="pen-color-label">Body Color</span>
-                            <ul class="color-list" id="colorList"></ul>
-                        </div>
-                        <div class="pen-ink" id="penInk">
-                            <span class="pen-color-label">Ink Color</span>
-                            <ul class="ink-list" id="inkList"></ul>
-                        </div>
-                        <img class="pen-sub" id="penSub" alt="" hidden>
-                        <a href="#none" class="pen-buy" id="penBuy">BUY NOW</a>
+                        <div class="pen-info-main">
+                            <h4 class="pen-name" id="penName"></h4>
+                            <p class="pen-category" id="penCategory"></p>
+                            <p class="pen-price"><strong id="penPrice"></strong>원</p>
+                        </div><!-- .pen-info-main -->
+                        <div class="pen-info-detail">
+                            <div class="pen-color" id="penColor">
+                                <span class="pen-color-label">Body Color</span>
+                                <ul class="color-list" id="colorList"></ul>
+                            </div>
+                            <div class="pen-ink" id="penInk">
+                                <span class="pen-color-label">Ink Color</span>
+                                <ul class="ink-list" id="inkList"></ul>
+                            </div>
+                            <img class="pen-sub" id="penSub" alt="" hidden>
+                            <a href="#none" class="pen-buy" id="penBuy">BUY NOW</a>
+                        </div><!-- .pen-info-detail -->
                     </div><!-- #penInfo -->
                 </div><!-- #penPicker -->
             </div><!-- .inner -->

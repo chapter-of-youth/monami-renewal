@@ -374,8 +374,23 @@ function buildThumbs() {
     productState.index = main === -1 ? 0 : main;
     productState.color = 0;
     renderProduct();
+    createThumbSwiper();
+}
 
+/*
+ * 썸네일 슬라이드: 1024 미만은 가로, 1024부터는 세로.
+ * breakpoints로 direction을 바꾸면 창 크기를 줄일 때 세로 때의 인라인 스타일이 남으므로,
+ * 방향은 만들 때 정하고 1024 경계를 넘으면 새로 만든다.
+ */
+const desktopUp = window.matchMedia('(min-width: 1024px)');
+
+function createThumbSwiper() {
+    if (thumbSwiper) {
+        thumbSwiper.destroy(true, true);
+        thumbSwiper = null;
+    }
     thumbSwiper = new Swiper(penThumbs, {
+        direction: desktopUp.matches ? 'vertical' : 'horizontal',
         slidesPerView: 'auto', // 썸네일 크기는 CSS(--thumb)로 정한다.
         spaceBetween: 8,
         centerInsufficientSlides: true, // 썸네일이 다 보이면 가운데에 모은다.
@@ -385,10 +400,13 @@ function buildThumbs() {
         a11y: { enabled: false }, // 썸네일 버튼의 aria 속성을 그대로 쓴다.
         breakpoints: {
             768: { spaceBetween: 12 },
-            1024: { direction: 'vertical', spaceBetween: 12 },
         },
     });
 }
+
+desktopUp.addEventListener('change', () => {
+    if (thumbSwiper) createThumbSwiper();
+});
 
 // 드래그로 넘긴 경우에는 Swiper가 click을 막아 주므로 제품이 바뀌지 않는다.
 penThumbList.addEventListener('click', (e) => {

@@ -98,7 +98,8 @@
 
     /* collection1 */
     .collection1 { padding: 120px 0; }
-    .collection1-obj-doll { width: 304px; }
+    .collection1 { overflow-x: visible; }
+    .collection1-obj-doll { top: auto; bottom: 0; left: 0; width: 304px; transform: none; } /* 왼쪽 아래, 회전 없음 */
     .collection1-collab { font-size: 2.4rem; }
     .collection1-title { font-size: 7.2rem; }
     .collection1-img-box { padding: 0 4.688%; } /* 768~1439: 양쪽 여백 % */
@@ -159,7 +160,10 @@
         transform: rotate(180deg);
     }
 
-    /* container: 좌우 padding 대신 너비를 고정해 가운데 정렬 */
+    /*
+     * container: 1024~1439는 양쪽 여백 %로 화면 너비에 따라 늘어난다. (1440부터 너비 고정)
+     * 66px ÷ 1024px = 6.445% → 1024에서 inner 892px(시안)과 같다.
+     */
     .header .inner,
     .hero-section .inner,
     .brand .inner,
@@ -168,9 +172,7 @@
     .text-banner .inner,
     .collection2 .inner,
     .footer .inner {
-        max-width: 892px;
-        margin: 0 auto;
-        padding: 0;
+        padding: 0 6.445%;
     }
 
     /* header */
@@ -239,13 +241,22 @@
     .pen-info {
         display: flex;
         flex-direction: column;
+        justify-content: flex-start;
+        align-items: stretch;
+        gap: 0;
         align-self: stretch;
         justify-self: stretch;
         margin-top: calc(var(--pen-h) * 0.07);
         text-align: right;
     }
+    /* 1024 미만의 왼쪽·오른쪽 묶음을 풀어 pen-info의 flex 항목으로 바로 쌓는다. */
+    .pen-info-main,
+    .pen-info-detail { display: contents; text-align: inherit; }
+    .pen-info-detail > .pen-color { margin-top: 40px; }
+    .pen-info-detail > .pen-color[hidden] + .pen-ink { margin-top: 32px; }
     /* 작은 이미지는 잉크 색상과 구매 링크 사이 가운데에 놓인다. (위·아래 auto가 남는 높이를 반씩 나눈다) */
-    .pen-sub { align-self: flex-end; margin: auto 0 0; }
+    /* sub 이미지는 1024부터 보인다. (제품에 sub가 없으면 style.css의 [hidden] 규칙이 우선해 계속 숨김) */
+    .pen-sub { display: block; align-self: flex-end; margin: auto 0 0; }
     .pen-buy { align-self: flex-end; margin-top: auto; }
     .color-list { justify-content: flex-end; gap: 32px; }
     .ink-list { justify-content: flex-end; }
@@ -330,12 +341,12 @@
     .collection1-collab { font-size: 2.4rem; }
     /* 쌓임 순서: 메인 이미지(auto) < objects(1) < title(2) */
     .collection1-title { position: relative; z-index: 2; margin-top: 8px; font-size: 7.2rem; }
-    /* title 오른쪽(container 892px 오른쪽 끝 기준)에 배치. 위치는 top/right로 조정 */
+    /* title 오른쪽(container 오른쪽 끝 기준)에 배치. 위치는 top/right로 조정 */
     .collection1-objects {
         display: block;
         position: absolute;
         top: 120px;
-        right: max(0px, calc(50% - 446px));
+        right: 6.445%;
         z-index: 1;
         width: 191px;
         height: auto;
@@ -346,8 +357,8 @@
     /* collection2 */
     .collection2 { padding: 120px 0; }
     .collection2-badge-box { width: 240px; margin: 0 auto 64px; }
-    /* 이미지 박스: 740px, inner(892px) 가운데 정렬 → left (892 - 740) ÷ 2 = 76px */
-    .collection2-img-box { left: 76px; width: 740px; height: 456px; background-size: 110%; }
+    /* 이미지 박스: 740px, inner 가운데 정렬 → left 50% - 740 ÷ 2 */
+    .collection2-img-box { left: calc(50% - 370px); width: 740px; height: 456px; background-size: 110%; }
     .collection2-title { top: 22px; font-size: 12rem; }
     /*
      * 펜: 너비 240px, 높이 240 × 795 ÷ 266 = 717px
@@ -378,6 +389,8 @@
     .collection2 .inner,
     .footer .inner {
         max-width: min(1392px, calc(100% - 80px));
+        margin: 0 auto;
+        padding: 0;
     }
 
     /* header */

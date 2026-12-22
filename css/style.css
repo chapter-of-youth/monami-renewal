@@ -476,12 +476,26 @@ body { font-family: 'Pretendard'; }
 .pen-img { display: block; width: auto; height: 100%; }
 .pen-img-temp { width: calc(var(--pen-h) * 0.3); height: 100%; opacity: 0.6; } /* 임시: 이미지 등록 전 영역 확인용 */
 
-.pen-info { text-align: center; }
+/*
+ * 제품 정보 (1024 미만): 이름·카테고리·가격(main)은 왼쪽, 색상·sub 이미지·구매(detail)는 오른쪽에 두고 윗선을 맞춘다.
+ * 1024부터는 media.css에서 두 묶음을 display: contents로 풀어 한 줄로 쌓는다.
+ */
+.pen-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    justify-self: stretch;
+}
+.pen-info-main { flex: 1 1 0; min-width: 0; text-align: left; }
+.pen-info-detail { display: flex; flex-direction: column; align-items: flex-end; flex: 1 1 0; min-width: 0; text-align: right; }
+/* 첫 줄(제품명·Body Color 라벨)의 글자 윗선이 맞도록 line-height를 같은 비율로 둔다. */
 .pen-name {
     color: #333;
     font-family: 'Escoredream', sans-serif;
     font-size: 2rem;
     font-weight: 500;
+    line-height: 120%;
     word-break: keep-all;
 }
 .pen-category {
@@ -500,8 +514,11 @@ body { font-family: 'Pretendard'; }
 }
 .pen-price strong { font-size: 2.6rem; font-weight: 600; }
 .pen-color { margin-top: 40px; }
-.pen-color-label { display: block; color: #999; font-family: 'Pretendard', sans-serif; font-size: 1.6rem; }
-.color-list { display: flex; justify-content: center; gap: 32px; margin-top: 16px; }
+/* 오른쪽 묶음의 첫 요소는 위 간격 없이 제품명과 윗선을 맞춘다. (Body Color가 없으면 Ink Color가 첫 요소) */
+.pen-info-detail > .pen-color,
+.pen-info-detail > .pen-color[hidden] + .pen-ink { margin-top: 0; }
+.pen-color-label { display: block; color: #999; font-family: 'Pretendard', sans-serif; font-size: 1.6rem; line-height: 120%; }
+.color-list { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 16px; margin-top: 16px; }
 /* 색상이 더 있다는 표시(···) */
 .color-more {
     display: flex;
@@ -529,7 +546,7 @@ body { font-family: 'Pretendard'; }
 /* 잉크 색상: 누르는 컬러칩과 구분되도록 작은 점과 이름으로 표시한다. */
 .pen-ink { margin-top: 32px; }
 .pen-ink[hidden] { display: none; }
-.ink-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 16px; margin-top: 12px; }
+.ink-list { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px 16px; margin-top: 12px; }
 .ink-item {
     display: flex;
     align-items: center;
@@ -539,13 +556,13 @@ body { font-family: 'Pretendard'; }
     font-size: 1.6rem;
 }
 .ink-chip { width: 14px; height: 14px; border-radius: 50%; }
-/* 작은 이미지: 잉크 색상과 구매 링크 사이에 놓인다. */
+/* 작은 이미지: 1024 미만에서는 숨기고, 1024부터 잉크 색상과 구매 링크 사이에 놓인다. (media.css) */
 .pen-sub {
-    display: block;
+    display: none;
     width: 280px;
     max-width: 100%;
     aspect-ratio: 280 / 120;
-    margin: 32px auto 0;
+    margin: 32px 0 0;
     object-fit: cover; /* 보여줄 위치는 js/products.js의 subY로 정한다. */
 }
 .pen-sub[hidden] { display: none; }
@@ -693,17 +710,23 @@ body { font-family: 'Pretendard'; }
 .collection1 {
     position: relative;
     isolation: isolate; /* 인형 이미지를 배경 위, 글자 아래에 두기 위한 쌓임 맥락 */
+    overflow-x: clip; /* 왼쪽으로 뺀 인형 이미지 때문에 가로 스크롤이 생기지 않게 자른다. */
     padding: 145px 0 80px;
     background: #fff;
     text-align: center;
 }
-/* 장식 이미지: 섹션 왼쪽 아래 모서리에 붙인다. */
+/*
+ * 장식 이미지: 모바일은 타이틀을 가리지 않게 작게 줄여 섹션 왼쪽 위 구석에 180도 돌려 붙이고,
+ * 왼쪽으로 조금 빼서 화면 밖으로 잘리게 한다. (높이 = 180 × 313 ÷ 538 ≒ 105px, 섹션 위 padding 145px 안에 들어간다)
+ * 768부터는 왼쪽 아래 모서리에 회전 없이 붙인다. (media.css)
+ */
 .collection1-obj-doll {
     position: absolute;
-    bottom: 0;
-    left: 0;
+    top: 0;
+    left: -32px;
+    transform: rotate(180deg);
     z-index: -1;
-    width: 254px;
+    width: 180px;
     height: auto;
     pointer-events: none;
 }
@@ -723,7 +746,7 @@ body { font-family: 'Pretendard'; }
 .collection1-objects { display: none; }
 /* 구성품 이미지: 가로 가운데 정렬 */
 /* z-index 0: 쌓임 맥락을 만들어 원(::before)을 kit 이미지 바로 뒤에 둔다. */
-.collection1-img-box { position: relative; z-index: 0; margin: 16px 0 76px; padding: 0 6.154%; }
+.collection1-img-box { position: relative; z-index: 0; margin: 36px 0 70px; padding: 0 6.154%; }
 /*
  * kit 뒤 원(::before, #EDF6F6)과 그 뒤 하프톤 점 그림자(::after)
  * 너비는 inner(이미지 박스 여백 안쪽)만큼, 높이는 1920 기준 580px. 세로 가운데 정렬
