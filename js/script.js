@@ -159,11 +159,11 @@ const COPY_SVG = 'img/hero/main-copy-stroke.svg';
 const HERO_BG = 'img/hero/hero1-visual.png';
 const HERO_BG_WAIT = 3000; // 배경 이미지를 기다리는 최대 시간(ms). index.html의 4초보다 짧아야 한다.
 const HERO_BG_FADE = 1.2; // 배경 페이드인 시간(초). css의 .hero1::before transition과 함께 바꾼다.
-const COPY_TOTAL = 4.5; // 간격을 포함한 전체 재생 시간(초)
+const COPY_TOTAL = 3.2; // 간격을 포함한 전체 재생 시간(초)
 const COPY_DELAY = 0.3; // 배경 페이드인이 끝난 뒤 쓰기 시작할 때까지 대기 시간(초)
-const COPY_LETTER_GAP = 0.025; // 글자 사이
-const COPY_WORD_GAP = 0.08; // 띄어쓰기
-const COPY_LINE_GAP = 0.13; // 줄바꿈
+const COPY_LETTER_GAP = 0.018; // 글자 사이
+const COPY_WORD_GAP = 0.055; // 띄어쓰기
+const COPY_LINE_GAP = 0.09; // 줄바꿈
 // 글자별 획 수. 줄 > 단어 > 글자 순서
 const COPY_STROKES = [
     [[3, 6, 7], [8, 3]], // 어쩌면 삶은
