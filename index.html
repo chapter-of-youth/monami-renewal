@@ -17,6 +17,8 @@
         // 메인 카피 SVG가 준비되기 전에 텍스트가 먼저 보이지 않게 숨긴다. 4초 안에 준비되지 않으면 텍스트를 보여준다.
         document.documentElement.classList.add('copy-loading');
         setTimeout(() => document.documentElement.classList.remove('copy-loading'), 4000);
+        // 스크롤 등장 애니메이션(data-reveal) 대상을 첫 화면이 그려지기 전에 숨겨 둔다. (js/script.js에서 나타나게 한다)
+        document.documentElement.classList.add('reveal-on');
     </script>
 </head>
 <body>
@@ -80,42 +82,45 @@
         <section class="brand" id="brand">
             <div class="inner">
                 <div class="brand-text">
+                    <!-- data-reveal: 화면에 들어오면 나타난다. (up: 아래→위, left: 오른쪽→왼쪽, --reveal-delay: 시작 지연) -->
                     <div class="sec-heading">
-                        <h2 class="sec-label">brand</h2>
-                        <h3 class="sec-title">일상을 기록하고<br>생각을 선으로 그립니다</h3>
+                        <h2 class="sec-label" data-reveal="up">brand</h2>
+                        <h3 class="sec-title" data-reveal="left" style="--reveal-delay: 0.2s">일상을 기록하고<br>생각을 선으로 그립니다</h3>
                     </div><!-- .sec-heading -->
-                    <span class="brand-line"></span>
-                    <p class="brand-sub">짧은 메모부터 마음 가는 대로 그린 낙서까지.<br>모나미는 손으로 남기는 모든 순간에 함께합니다.</p>
+                    <span class="brand-line" data-reveal="left" style="--reveal-delay: 0.4s"></span>
+                    <p class="brand-sub" data-reveal="left" style="--reveal-delay: 0.6s">짧은 메모부터 마음 가는 대로 그린 낙서까지.<br>모나미는 손으로 남기는 모든 순간에 함께합니다.</p>
                 </div><!-- .brand-text -->
-                <div class="img-box img-box1"></div>
-                <div class="img-box img-box2"></div>
-                <div class="img-box img-box3"></div>
-                <div class="img-box img-box4"></div>
+                <!-- 이미지: 같은 data-reveal-group은 하나가 화면에 들어오면 함께 시작하고, 지연값으로 왼쪽 열부터 box2 → box3 → box4 → box1 순서로 드러난다. (wipe-*: 드러나는 방향) -->
+                <div class="img-box img-box1" data-reveal-group="brand-img" data-reveal="wipe-left" style="--reveal-delay: 0.6s"></div>
+                <div class="img-box img-box2" data-reveal-group="brand-img" data-reveal="wipe-right"></div>
+                <div class="img-box img-box3" data-reveal-group="brand-img" data-reveal="wipe-down" style="--reveal-delay: 0.2s"></div>
+                <div class="img-box img-box4" data-reveal-group="brand-img" data-reveal="wipe-up" style="--reveal-delay: 0.4s"></div>
             </div><!-- .inner -->
         </section><!-- #brand -->
 
         <section class="product" id="product">
             <div class="inner">
                 <div class="sec-heading">
-                    <h2 class="sec-label">product</h2>
-                    <h3 class="sec-title">언제 어디서나<br>생활 속에 함께하는 <strong>모나미</strong></h3>
+                    <h2 class="sec-label" data-reveal="up">product</h2>
+                    <h3 class="sec-title" data-reveal="left" style="--reveal-delay: 0.2s">언제 어디서나<br>생활 속에 함께하는 <strong>모나미</strong></h3>
                 </div><!-- .sec-heading -->
                 <!-- 탭·슬라이드 내용은 js/products.js 데이터로 채운다. -->
                 <ul class="tab-list" id="tabList" role="tablist"></ul><!-- #tabList -->
                 <div class="pen-picker" id="penPicker">
                     <!-- 썸네일: 1024 미만은 가로, 1024부터는 왼쪽에 세로로 놓인다. -->
-                    <div class="swiper pen-thumbs" id="penThumbs">
+                    <!-- 등장: 썸네일은 왼쪽→오른쪽, 나머지는 아래→위 (product-picker 그룹으로 함께 시작) -->
+                    <div class="swiper pen-thumbs" id="penThumbs" data-reveal="right" data-reveal-group="product-picker">
                         <ul class="swiper-wrapper" id="penThumbList"></ul>
                         <button type="button" class="thumb-nav thumb-prev" id="thumbPrev"><span class="blind">이전 썸네일</span></button>
                         <button type="button" class="thumb-nav thumb-next" id="thumbNext"><span class="blind">다음 썸네일</span></button>
                     </div><!-- #penThumbs -->
-                    <p class="pen-empty" id="penEmpty" hidden>제품 준비 중입니다.</p>
-                    <div class="pen-stage" id="penStage">
+                    <p class="pen-empty" id="penEmpty" data-reveal="up" data-reveal-group="product-picker" hidden>제품 준비 중입니다.</p>
+                    <div class="pen-stage" id="penStage" data-reveal="up" data-reveal-group="product-picker" style="--reveal-delay: 0.15s">
                         <span class="pen-circle"></span>
                         <div class="pen-art" id="penArt"></div>
                     </div><!-- #penStage -->
                     <!-- 1024 미만: 이름·카테고리·가격(왼쪽) | 색상·sub 이미지·구매(오른쪽). 1024부터는 두 묶음을 풀어 한 줄로 쌓는다. -->
-                    <div class="pen-info" id="penInfo">
+                    <div class="pen-info" id="penInfo" data-reveal="up" data-reveal-group="product-picker" style="--reveal-delay: 0.3s">
                         <div class="pen-info-main">
                             <h4 class="pen-name" id="penName"></h4>
                             <p class="pen-category" id="penCategory"></p>
@@ -140,41 +145,45 @@
 
         <section class="journal" id="journal">
             <div class="inner">
+                <!-- 등장: h2 아래→위, 타이틀(History of → 153) 왼쪽→오른쪽, 나머지 오른쪽→왼쪽, img-box2는 제자리 페이드 -->
                 <div class="journal-main">
-                    <h2 class="sec-label">journal</h2>
-                    <h3 class="journal-title">History of<br><span>153</span></h3>
-                    <div class="journal-img-box1"></div>
+                    <h2 class="sec-label" data-reveal="up" data-reveal-group="journal-main">journal</h2>
+                    <h3 class="journal-title"><span class="journal-title-of" data-reveal="right" data-reveal-group="journal-main" style="--reveal-delay: 0.2s">History of</span><br><span class="journal-title-num" data-reveal="right" data-reveal-group="journal-main" style="--reveal-delay: 0.4s">153</span></h3>
+                    <div class="journal-img-box1" data-reveal="left" data-reveal-group="journal-main" style="--reveal-delay: 0.6s"></div>
                 </div><!-- .journal-main -->
                 <div class="journal-text">
-                    <strong class="journal-lead"><span>153</span>이란 숫자의 배경, 알고 계셨나요?</strong>
-                    <p class="journal-desc">'15'는 출시 당시 볼펜 한 자루의 가격인 15원,<br>'3'은 모나미가 만든 세 번째 제품을 뜻합니다.</p>
-                    <a href="#none" class="journal-more">153의 탄생 이야기 읽기<img src="img/journal/journal-arrow.png" alt=""></a>
+                    <strong class="journal-lead" data-reveal="left" data-reveal-group="journal-text"><span>153</span>이란 숫자의 배경, 알고 계셨나요?</strong>
+                    <p class="journal-desc" data-reveal="left" data-reveal-group="journal-text" style="--reveal-delay: 0.2s">'15'는 출시 당시 볼펜 한 자루의 가격인 15원,<br>'3'은 모나미가 만든 세 번째 제품을 뜻합니다.</p>
+                    <a href="#none" class="journal-more" data-reveal="left" data-reveal-group="journal-text" style="--reveal-delay: 0.4s">153의 탄생 이야기 읽기<img src="img/journal/journal-arrow.png" alt=""></a>
                 </div><!-- .journal-text -->
-                <div class="journal-img-box2"></div>
+                <div class="journal-img-box2" data-reveal="fade"></div>
             </div><!-- .inner -->
         </section><!-- #journal -->
 
         <section class="text-banner">
             <h2 class="blind">브랜드 메시지 영역</h2>
             <div class="inner">
-                <p class="text-banner-sub">모나미는 당신의 행복한 기록과 늘 함께 합니다.</p>
-                <p class="text-banner-main">모나미는 늘 밝고 새로운 미래를</p>
-                <span class="text-banner-line"></span>
-                <b class="text-banner-point">그려나갑니다.</b>
+                <!-- 등장: sub → main 아래→위, main이 다 올라오면 line이 위→아래로 그려지고, 이어서 point가 한 글자씩 아래→위 -->
+                <p class="text-banner-sub" data-reveal="up" data-reveal-group="text-banner">모나미는 당신의 행복한 기록과 늘 함께 합니다.</p>
+                <p class="text-banner-main" data-reveal="up" data-reveal-group="text-banner" style="--reveal-delay: 0.3s">모나미는 늘 밝고 새로운 미래를</p>
+                <span class="text-banner-line" data-reveal="wipe-down" data-reveal-group="text-banner" style="--reveal-delay: 1.1s"></span>
+                <!-- point: 글자마다 나눠 차례로 올린다. 스크린리더는 blind 문장만 읽는다. -->
+                <b class="text-banner-point"><span class="blind">그려나갑니다.</span><span aria-hidden="true"><span class="text-banner-char" data-reveal="up" data-reveal-group="text-banner" style="--reveal-delay: 1.9s">그</span><span class="text-banner-char" data-reveal="up" data-reveal-group="text-banner" style="--reveal-delay: 2.0s">려</span><span class="text-banner-char" data-reveal="up" data-reveal-group="text-banner" style="--reveal-delay: 2.1s">나</span><span class="text-banner-char" data-reveal="up" data-reveal-group="text-banner" style="--reveal-delay: 2.2s">갑</span><span class="text-banner-char" data-reveal="up" data-reveal-group="text-banner" style="--reveal-delay: 2.3s">니</span><span class="text-banner-char" data-reveal="up" data-reveal-group="text-banner" style="--reveal-delay: 2.4s">다</span><span class="text-banner-char" data-reveal="up" data-reveal-group="text-banner" style="--reveal-delay: 2.5s">.</span></span></b>
             </div><!-- .inner -->
         </section><!-- .text-banner -->
 
         <section class="collection1" id="collection">
             <img class="collection1-obj-doll" src="img/collection/three-dolls.png" alt="">
-            <strong class="collection1-collab">
+            <!-- 등장: collab → title → kit 이미지 순서로 아래→위 (나머지 요소는 효과 없음) -->
+            <strong class="collection1-collab" data-reveal="up" data-reveal-group="collection1">
                 <span class="collab-monami">monami</span>
                 <span class="collab-x">&times;</span>
                 <span class="collab-partner">&copy;YOUNG FOREST</span>
             </strong>
-            <h2 class="collection1-title">153 신입사원 키트</h2>
+            <h2 class="collection1-title" data-reveal="up" data-reveal-group="collection1" style="--reveal-delay: 0.2s">153 신입사원 키트</h2>
             <img class="collection1-objects" src="img/collection/collection1-objects.png" alt="">
             <div class="collection1-img-box">
-                <img src="img/collection/kkotka-all-kit.png" alt="모나미 &times; 영포레스트 153 신입사원 키트 구성품">
+                <img src="img/collection/kkotka-all-kit.png" data-reveal="up" data-reveal-group="collection1" style="--reveal-delay: 0.5s" alt="모나미 &times; 영포레스트 153 신입사원 키트 구성품">
             </div><!-- .collection1-img-box -->
             <a href="#none" class="collection1-more">컬렉션 둘러보기</a>
         </section><!-- .collection1 -->
@@ -186,11 +195,12 @@
                 </div><!-- .collection2-badge-box -->
                 <div class="collection2-visual">
                     <div class="collection2-img-box"></div>
+                    <!-- 등장: morning 왼쪽→오른쪽, yellow 오른쪽→왼쪽, 이어서 펜이 크게 확대된 상태에서 제자리로 떨어지듯 줄어든다. -->
                     <h2 class="collection2-title">
-                        <span class="title-morning">morning</span>
-                        <span class="title-yellow">yellow</span>
+                        <span class="title-morning" data-reveal="right" data-reveal-group="collection2">morning</span>
+                        <span class="title-yellow" data-reveal="left" data-reveal-group="collection2" style="--reveal-delay: 0.15s">yellow</span>
                     </h2>
-                    <img class="collection2-pen" src="img/collection/collection2-pen.png" alt="153 서울색 볼펜 모닝옐로우">
+                    <img class="collection2-pen" data-reveal="drop" data-reveal-group="collection2" style="--reveal-delay: 0.5s" src="img/collection/collection2-pen.png" alt="153 서울색 볼펜 모닝옐로우">
                 </div><!-- .collection2-visual -->
                 <p class="collection2-desc">모나미와 서울특별시가 만나 서울색 모닝옐로우를 품은<br>153 서울색 볼펜이 탄생했습니다.<br>모닝옐로우는 하루의 시작을 여는 아침 해에서<br>찾은 색으로 맑고 평온한 일상을 바라는<br>소망이 담겨있습니다.</p>
             </div><!-- .inner -->

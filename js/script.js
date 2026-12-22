@@ -1,3 +1,68 @@
+/* reveal start */
+/*
+ * 스크롤 등장 애니메이션: data-reveal 요소가 화면 아래 15% 선을 넘어 들어오면 한 번만 나타나게 한다. (css/style.css 참고)
+ * - data-reveal-group이 같은 요소들은 하나가 들어오면 함께 시작한다. (순서는 각자의 --reveal-delay로 정한다)
+ * - 다 나타나면 data-reveal을 떼어 요소 원래의 transition·opacity로 돌려놓는다. (예: 제품 교체 페이드 is-swapping)
+ * - JS로 나중에 만든 요소는 observeReveals(감쌀 요소)로 등록한다.
+ */
+const reduceRevealMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// transition·animation 시간 목록("0.8s, 0.8s")에서 지연 + 시간이 가장 긴 값을 ms로 구한다.
+function getRevealEndMs(el) {
+    const style = getComputedStyle(el);
+    const toMs = (value) => value.split(',').map((v) => parseFloat(v) * (v.trim().endsWith('ms') ? 1 : 1000));
+    const longest = (durationList, delayList) => {
+        const durations = toMs(durationList);
+        const delays = toMs(delayList);
+        return Math.max(...durations.map((d, i) => d + (delays[i] ?? delays[0] ?? 0)));
+    };
+    return Math.max(
+        longest(style.transitionDuration, style.transitionDelay),
+        longest(style.animationDuration, style.animationDelay),
+    );
+}
+
+function finishReveal(el) {
+    el.removeAttribute('data-reveal');
+    el.removeAttribute('data-reveal-group');
+    el.classList.remove('is-revealed');
+}
+
+function reveal(el) {
+    if (reduceRevealMotion) {
+        finishReveal(el);
+        return;
+    }
+    el.classList.add('is-revealed');
+    setTimeout(() => finishReveal(el), getRevealEndMs(el) + 100);
+}
+
+const revealObserver = 'IntersectionObserver' in window
+    ? new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            if (!entry.isIntersecting || !entry.target.hasAttribute('data-reveal')) return;
+            const { revealGroup } = entry.target.dataset;
+            const targets = revealGroup
+                ? document.querySelectorAll(`[data-reveal-group="${revealGroup}"]`)
+                : [entry.target];
+            targets.forEach((target) => {
+                revealObserver.unobserve(target);
+                reveal(target);
+            });
+        });
+    }, { rootMargin: '0px 0px -15% 0px' })
+    : null;
+
+function observeReveals(scope = document) {
+    scope.querySelectorAll('[data-reveal]').forEach((el) => {
+        if (revealObserver) revealObserver.observe(el);
+        else finishReveal(el);
+    });
+}
+
+observeReveals();
+/* reveal end */
+
 /* header start */
 const header = document.getElementById('header');
 const menuIcon = document.getElementById('menu-icon');
@@ -260,9 +325,11 @@ let thumbSwiper = null;
 
 const getCategoryProducts = () => PRODUCTS.filter((p) => p.category === productState.category);
 
+// 탭은 하나씩 아래에서 위로 나타난다. (data-reveal: 맨 위 reveal 참고)
 tabList.innerHTML = Object.entries(CATEGORIES)
-    .map(([key, label]) => `<li role="presentation"><button type="button" class="tab" role="tab" data-category="${key}">${label}</button></li>`)
+    .map(([key, label], i) => `<li role="presentation" data-reveal="up" data-reveal-group="product-tab" style="--reveal-delay: ${(i * 0.1).toFixed(1)}s"><button type="button" class="tab" role="tab" data-category="${key}">${label}</button></li>`)
     .join('');
+observeReveals(tabList);
 
 // colors가 없는 제품은 image 하나만 쓴다.
 const getColors = (product) => (product.colors?.length ? product.colors : [{ image: product.image, chip: '#ccc' }]);
