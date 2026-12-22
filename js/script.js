@@ -53,10 +53,14 @@ const revealObserver = 'IntersectionObserver' in window
     }, { rootMargin: '0px 0px -15% 0px' })
     : null;
 
+/*
+ * drop은 등장 전 크게 확대(scale)돼 있어 감지 영역도 그만큼 커져 너무 일찍 걸린다.
+ * 그래서 그룹에 속한 drop은 감지하지 않고, 같은 그룹의 다른 요소가 들어올 때 함께 시작한다.
+ */
 function observeReveals(scope = document) {
     scope.querySelectorAll('[data-reveal]').forEach((el) => {
-        if (revealObserver) revealObserver.observe(el);
-        else finishReveal(el);
+        if (!revealObserver) finishReveal(el);
+        else if (!el.matches('[data-reveal="drop"][data-reveal-group]')) revealObserver.observe(el);
     });
 }
 
