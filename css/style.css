@@ -780,13 +780,13 @@ html:not(.copy-loading):not(.copy-writing) .hero1::before { animation: hero-bg-z
     position: relative;
     isolation: isolate; /* 인형 이미지를 배경 위, 글자 아래에 두기 위한 쌓임 맥락 */
     overflow-x: clip; /* 왼쪽으로 뺀 인형 이미지 때문에 가로 스크롤이 생기지 않게 자른다. */
-    padding: 145px 0 80px;
+    padding: 115px 0 80px;
     background: #fff;
     text-align: center;
 }
 /*
  * 장식 이미지: 모바일은 타이틀을 가리지 않게 작게 줄여 섹션 왼쪽 위 구석에 180도 돌려 붙이고,
- * 왼쪽으로 조금 빼서 화면 밖으로 잘리게 한다. (높이 = 180 × 313 ÷ 538 ≒ 105px, 섹션 위 padding 145px 안에 들어간다)
+ * 왼쪽으로 조금 빼서 화면 밖으로 잘리게 한다. (높이 = 180 × 313 ÷ 538 ≒ 105px, 섹션 위 padding 115px 안에 들어간다)
  * 768부터는 왼쪽 아래 모서리에 회전 없이 붙인다. (media.css)
  */
 .collection1-obj-doll {
@@ -799,6 +799,8 @@ html:not(.copy-loading):not(.copy-writing) .hero1::before { animation: hero-bg-z
     height: auto;
     pointer-events: none;
 }
+/* 왼쪽 위 펜 장식: 모바일은 같은 자리에 인형이 있어 숨기고, 768부터 노출한다. (media.css) */
+.collection1-obj-pen { display: none; }
 .collection1-collab { display: block; font-size: 1.6rem; font-weight: 400; }
 .collab-monami { color: #333; font-family: 'Pretendard', sans-serif; font-weight: 500; }
 .collab-x { color: #999; font-family: 'Pretendard', sans-serif; font-weight: 400; }
